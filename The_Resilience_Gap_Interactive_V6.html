@@ -1,0 +1,3059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Resilience Gap — Central Bank of Ireland Data Challenge</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #f8fafc;
+    --bg-alt: #ffffff;
+    --surface: #ffffff;
+    --surface2: #f1f5f9;
+    --surface3: #e2e8f0;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --text: #0f172a;
+    --text-dim: #475569;
+    --text-muted: #94a3b8;
+    --primary: #1e40af;
+    --primary-light: #3b82f6;
+    --primary-bg: rgba(30,64,175,0.06);
+    --teal: #0d9488;
+    --teal-light: #14b8a6;
+    --teal-bg: rgba(13,148,136,0.06);
+    --amber: #d97706;
+    --amber-light: #f59e0b;
+    --amber-bg: rgba(217,119,6,0.06);
+    --red: #dc2626;
+    --red-light: #ef4444;
+    --red-bg: rgba(220,38,38,0.06);
+    --green: #16a34a;
+    --green-light: #22c55e;
+    --green-bg: rgba(22,163,74,0.06);
+    --gradient-hero: linear-gradient(135deg, #1e40af 0%, #0d9488 50%, #16a34a 100%);
+    --gradient-primary: linear-gradient(135deg, #1e40af, #3b82f6);
+    --gradient-teal: linear-gradient(135deg, #0d9488, #14b8a6);
+    --gradient-green: linear-gradient(135deg, #16a34a, #22c55e);
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 30px rgba(0,0,0,0.1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── Hero ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center; position: relative;
+    overflow: hidden; padding: 2rem;
+    background: #ffffff;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 5px;
+    background: linear-gradient(90deg, var(--primary), var(--teal));
+  }
+  .hero::after {
+    content: '';
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 80%; max-width: 900px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+  }
+  .hero-rule {
+    width: 50px; height: 2px; background: var(--primary);
+    border: none; margin: 0 auto 2rem; position: relative;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 24px; border-radius: 2px;
+    background: #f8fafc; border: 1px solid var(--border);
+    font-size: 0.7rem; font-weight: 600; color: var(--primary);
+    margin-bottom: 2.5rem; letter-spacing: 0.14em; text-transform: uppercase;
+    position: relative;
+  }
+  .hero h1 {
+    font-size: clamp(2.8rem, 6.5vw, 4.5rem);
+    font-weight: 800; letter-spacing: -0.035em; line-height: 1.05;
+    color: var(--text);
+    margin-bottom: 1.25rem; position: relative;
+  }
+  .hero h1 span.accent {
+    color: var(--primary);
+    -webkit-text-fill-color: var(--primary);
+  }
+  .hero .subtitle {
+    font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+    color: var(--text-dim); max-width: 550px; position: relative;
+    margin-bottom: 1.5rem; font-weight: 400;
+    letter-spacing: 0.01em;
+  }
+  .hero .sub-info {
+    font-size: 0.8rem; color: var(--text-muted); position: relative;
+    margin-bottom: 0.4rem; letter-spacing: 0.03em;
+  }
+  .hero .team {
+    font-size: 0.78rem; color: var(--text-muted); position: relative;
+    margin-bottom: 3rem; max-width: 550px; line-height: 1.7;
+    letter-spacing: 0.01em;
+  }
+  .hero-pillars {
+    display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center;
+    position: relative; margin-bottom: 2rem;
+  }
+  .hero-pill {
+    display: flex; align-items: center; gap: 6px;
+    padding: 9px 18px; border-radius: 3px;
+    background: #ffffff; border: 1px solid var(--border);
+    font-weight: 500; font-size: 0.8rem; color: var(--text-dim);
+    cursor: pointer; transition: all 0.25s;
+    text-decoration: none; letter-spacing: 0.02em;
+  }
+  .hero-pill:hover {
+    transform: translateY(-1px);
+    border-color: var(--primary);
+    color: var(--primary);
+    box-shadow: 0 2px 8px rgba(30,64,175,0.1);
+  }
+  .hero-pill.blue { color: var(--primary); border-color: rgba(30,64,175,0.3); }
+  .hero-pill.blue:hover { background: rgba(30,64,175,0.04); }
+  .hero-pill.teal { color: var(--teal); border-color: rgba(13,148,136,0.3); }
+  .hero-pill.teal:hover { background: rgba(13,148,136,0.04); }
+  .hero-pill.green { color: var(--green); border-color: rgba(22,163,74,0.3); }
+  .hero-pill.green:hover { background: rgba(22,163,74,0.04); }
+  .hero-pill.amber { color: var(--amber); border-color: rgba(217,119,6,0.3); }
+  .hero-pill.amber:hover { background: rgba(217,119,6,0.04); }
+
+  .scroll-hint {
+    position: absolute; bottom: 2rem;
+    animation: bounce 2s infinite;
+    color: var(--text-muted); font-size: 0.75rem;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(8px); }
+  }
+
+  /* ── Navigation ── */
+  .nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-light);
+    padding: 6px 1rem;
+    display: flex; overflow-x: auto; gap: 4px;
+    align-items: center;
+  }
+  .nav a {
+    color: var(--text-dim); text-decoration: none;
+    padding: 7px 12px; font-size: 0.72rem; font-weight: 500;
+    white-space: nowrap; border-radius: 8px;
+    border: 1px solid transparent;
+    transition: all 0.25s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .nav a .nav-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--surface2); font-size: 0.62rem; font-weight: 700;
+    color: var(--text-muted); flex-shrink: 0;
+    transition: all 0.25s;
+  }
+  .nav a:hover {
+    color: var(--primary); background: var(--primary-bg);
+    border-color: rgba(30,64,175,0.15);
+  }
+  .nav a:hover .nav-num {
+    background: var(--primary); color: #fff;
+  }
+  .nav a.active {
+    color: var(--primary); background: var(--primary-bg);
+    border-color: rgba(30,64,175,0.25); font-weight: 600;
+  }
+  .nav a.active .nav-num {
+    background: var(--primary); color: #fff;
+  }
+
+  /* ── Sections ── */
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+  section { padding: 4rem 0; }
+  section.alt { background: var(--surface); }
+
+  .section-label {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; margin-bottom: 0.5rem;
+  }
+  .section-label.blue { color: var(--primary); }
+  .section-label.teal { color: var(--teal); }
+  .section-label.green { color: var(--green); }
+  .section-label.amber { color: var(--amber); }
+  .section-label.red { color: var(--red); }
+
+  .section-title {
+    font-size: clamp(1.6rem, 3.5vw, 2.3rem);
+    font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.75rem;
+    color: var(--text);
+  }
+  .section-subtitle {
+    color: var(--text-dim); font-size: 1rem;
+    max-width: 700px; margin-bottom: 2.5rem;
+  }
+
+  .body-text {
+    font-size: 0.92rem; color: var(--text-dim); line-height: 1.8;
+    margin-bottom: 1.25rem; max-width: 900px;
+  }
+  .body-text strong { color: var(--text); }
+
+  /* ── KPI Cards ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 1rem; margin-bottom: 2rem;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border-light);
+    border-radius: 16px; padding: 1.25rem; text-align: center;
+    transition: all 0.3s; box-shadow: var(--shadow-sm);
+  }
+  .kpi:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+  .kpi-value {
+    font-size: 1.8rem; font-weight: 800;
+    font-family: 'JetBrains Mono', monospace; margin-bottom: 0.25rem;
+  }
+  .kpi-value.blue { color: var(--primary); }
+  .kpi-value.teal { color: var(--teal); }
+  .kpi-value.amber { color: var(--amber); }
+  .kpi-value.red { color: var(--red); }
+  .kpi-value.green { color: var(--green); }
+  .kpi-label { font-size: 0.75rem; color: var(--text-dim); font-weight: 500; }
+  .kpi-change {
+    font-size: 0.7rem; margin-top: 0.5rem; font-weight: 600;
+    padding: 2px 8px; border-radius: 999px; display: inline-block;
+  }
+  .kpi-change.up { background: var(--green-bg); color: var(--green); }
+  .kpi-change.down { background: var(--red-bg); color: var(--red); }
+  .kpi-change.warn { background: var(--amber-bg); color: var(--amber); }
+
+  /* ── Data Table ── */
+  .data-table-wrap {
+    overflow-x: auto; border-radius: 14px;
+    border: 1px solid var(--border-light);
+    background: var(--surface); margin-bottom: 2rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .data-table th {
+    background: var(--surface2); padding: 12px 16px; text-align: left;
+    font-weight: 600; font-size: 0.75rem; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--text-dim);
+    border-bottom: 1px solid var(--border-light);
+  }
+  .data-table td {
+    padding: 11px 16px; border-bottom: 1px solid var(--border-light);
+    font-family: 'JetBrains Mono', monospace; font-size: 0.82rem;
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--primary-bg); }
+  .data-table .highlight { font-weight: 700; color: var(--primary); }
+  .data-table .text-cell { font-family: 'Inter', sans-serif; font-weight: 500; }
+  .data-table .red-text { color: var(--red); font-weight: 600; }
+  .data-table .green-text { color: var(--green); font-weight: 600; }
+  .data-table .amber-text { color: var(--amber); font-weight: 600; }
+
+  /* ── Cards Grid ── */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; margin: 2rem 0; }
+  .card-grid.three { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border-light);
+    border-radius: 16px; padding: 1.5rem; position: relative;
+    overflow: hidden; transition: all 0.3s; box-shadow: var(--shadow-sm);
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+  .card.blue-top::before { background: var(--gradient-primary); }
+  .card.teal-top::before { background: var(--gradient-teal); }
+  .card.green-top::before { background: var(--gradient-green); }
+  .card.red-top::before { background: linear-gradient(90deg, var(--red), var(--amber)); }
+  .card.amber-top::before { background: linear-gradient(90deg, var(--amber), var(--amber-light)); }
+  .card-icon { font-size: 1.5rem; margin-bottom: 0.75rem; }
+  .card-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.5rem; }
+  .card-text { font-size: 0.88rem; color: var(--text-dim); line-height: 1.7; }
+  .card.expandable .card-text { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out; margin-top: 0; }
+  .card.expandable.expanded .card-text { max-height: 500px; margin-top: 0.75rem; }
+  .card-expand-hint { font-size: 0.72rem; font-weight: 500; color: var(--text-muted); margin-left: 8px; transition: all 0.2s; }
+  .card.expanded .card-expand-hint { opacity: 0.5; }
+  .card.expanded .card-expand-hint::after { content: ''; }
+  .card-stat { font-size: 1.8rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+
+  /* ── Accordion ── */
+  .accordion { margin-bottom: 0.75rem; }
+  .accordion-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 1rem 1.25rem;
+    background: var(--surface); border: 1px solid var(--border-light);
+    border-radius: 12px; cursor: pointer; transition: all 0.3s;
+    width: 100%; text-align: left; color: var(--text);
+    font-family: inherit; font-size: 0.95rem; font-weight: 600;
+    box-shadow: var(--shadow-sm);
+  }
+  .accordion-header:hover { border-color: var(--primary); background: var(--surface2); }
+  .accordion.open .accordion-header {
+    border-radius: 12px 12px 0 0; border-bottom-color: transparent;
+    background: var(--surface2);
+  }
+  .accordion-icon { width: 28px; height: 28px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+  .accordion-arrow {
+    margin-left: auto; transition: transform 0.3s;
+    color: var(--text-muted); font-size: 0.75rem;
+  }
+  .accordion.open .accordion-arrow { transform: rotate(180deg); }
+  .accordion-tag {
+    margin-left: auto; margin-right: 8px;
+    font-size: 0.68rem; font-weight: 600;
+    padding: 4px 14px; border-radius: 6px;
+    border: 1px solid; transition: all 0.25s;
+  }
+  .accordion-tag.blue { background: var(--primary-bg); color: var(--primary); border-color: rgba(30,64,175,0.2); }
+  .accordion-tag.teal { background: var(--teal-bg); color: var(--teal); border-color: rgba(13,148,136,0.2); }
+  .accordion-tag.green { background: var(--green-bg); color: var(--green); border-color: rgba(22,163,74,0.2); }
+  .accordion-tag.amber { background: var(--amber-bg); color: var(--amber); border-color: rgba(217,119,6,0.2); }
+  .accordion-tag.red { background: var(--red-bg); color: var(--red); border-color: rgba(220,38,38,0.2); }
+  .accordion-header:hover .accordion-tag {
+    transform: scale(1.05);
+  }
+  .accordion.open .accordion-tag {
+    opacity: 0.5;
+  }
+  .accordion-body {
+    max-height: 0; overflow: hidden; transition: max-height 0.5s ease-out;
+    background: var(--surface); border: 1px solid var(--border-light);
+    border-top: none; border-radius: 0 0 12px 12px;
+  }
+  .accordion.open .accordion-body { max-height: 8000px; }
+  .accordion-content {
+    padding: 1.25rem; font-size: 0.9rem; color: var(--text-dim); line-height: 1.8;
+  }
+  .accordion-content strong { color: var(--text); }
+  .accordion-content ul { margin: 0.5rem 0 0.5rem 1.25rem; }
+  .accordion-content li { margin-bottom: 0.35rem; }
+  .click-hint { font-size: 0.7rem; color: var(--text-muted); font-style: italic; }
+
+  /* ── Alert / Callout ── */
+  .alert {
+    padding: 1.25rem; border-radius: 12px; margin-bottom: 1rem;
+    display: flex; gap: 12px; align-items: flex-start;
+    font-size: 0.9rem; line-height: 1.7;
+  }
+  .alert.warn { border: 1px solid rgba(217,119,6,0.3); background: var(--amber-bg); color: var(--text); }
+  .alert.danger { border: 1px solid rgba(220,38,38,0.3); background: var(--red-bg); color: var(--text); }
+  .alert.info { border: 1px solid rgba(30,64,175,0.2); background: var(--primary-bg); color: var(--text); }
+  .alert.success { border: 1px solid rgba(22,163,74,0.2); background: var(--green-bg); color: var(--text); }
+  .alert-icon { font-size: 1rem; flex-shrink: 0; font-weight: 800; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--surface2); }
+  .alert p { color: var(--text-dim); }
+  .alert strong { color: var(--text); }
+
+  /* ── Bar Charts (CSS) ── */
+  .bar-chart { margin: 1.5rem 0; }
+  .bar-row {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 8px; position: relative;
+  }
+  .bar-label {
+    width: 200px; flex-shrink: 0; font-size: 0.8rem;
+    font-weight: 500; text-align: right; color: var(--text-dim);
+  }
+  .bar-track {
+    flex: 1; height: 28px; background: var(--surface2);
+    border-radius: 6px; overflow: hidden; position: relative;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 6px;
+    transition: width 1.2s ease-out; width: 0;
+    display: flex; align-items: center; justify-content: flex-end;
+    padding-right: 8px; font-size: 0.72rem; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace; color: #fff;
+    min-width: 0;
+  }
+  .bar-fill.blue { background: var(--gradient-primary); }
+  .bar-fill.teal { background: var(--gradient-teal); }
+  .bar-fill.green { background: var(--gradient-green); }
+  .bar-fill.red { background: linear-gradient(90deg, var(--red), var(--red-light)); }
+  .bar-fill.amber { background: linear-gradient(90deg, var(--amber), var(--amber-light)); }
+  .bar-val-outside {
+    font-size: 0.78rem; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+    color: var(--text); margin-left: 8px; white-space: nowrap;
+  }
+
+  /* Vertical bar chart */
+  .vbar-chart {
+    display: flex; gap: 1.5rem; align-items: flex-end;
+    height: 220px; margin: 2rem 0; padding: 0 1rem;
+  }
+  .vbar-col {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; gap: 6px; justify-content: flex-end; height: 100%;
+  }
+  .vbar {
+    width: 100%; max-width: 70px; border-radius: 6px 6px 0 0;
+    transition: height 1s ease-out; position: relative; min-height: 4px;
+  }
+  .vbar .vbar-val {
+    position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+    font-size: 0.72rem; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+    white-space: nowrap; color: var(--text);
+  }
+  .vbar-label { font-size: 0.72rem; color: var(--text-dim); font-weight: 500; text-align: center; }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; gap: 4px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 8px 16px; border-radius: 10px;
+    background: var(--surface2); border: 1px solid var(--border-light);
+    color: var(--text-dim); font-family: inherit;
+    font-size: 0.82rem; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .tab-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── Timeline ── */
+  .timeline { position: relative; padding-left: 40px; margin: 2rem 0; }
+  .timeline::before {
+    content: ''; position: absolute; left: 15px; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--primary), var(--teal), var(--green));
+  }
+  .timeline-item {
+    position: relative; margin-bottom: 1.5rem;
+    padding: 1.25rem; background: var(--surface);
+    border: 1px solid var(--border-light); border-radius: 12px;
+    cursor: pointer; transition: all 0.3s; box-shadow: var(--shadow-sm);
+    display: flex; flex-wrap: wrap; align-items: center;
+  }
+  .timeline-item:hover { border-color: var(--primary); transform: translateX(4px); }
+  .timeline-item::before {
+    content: ''; position: absolute; left: -33px; top: 20px;
+    width: 12px; height: 12px; border-radius: 50%;
+    border: 2px solid var(--primary); background: var(--bg);
+  }
+  .timeline-item:nth-child(3n+2)::before { border-color: var(--teal); }
+  .timeline-item:nth-child(3n)::before { border-color: var(--green); }
+  .tl-step {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--primary); color: #fff; font-size: 0.72rem;
+    font-weight: 700; margin-right: 8px;
+  }
+  .tl-phase { font-weight: 700; font-size: 0.95rem; }
+  .tl-expand-hint {
+    margin-left: auto; font-size: 0.68rem; font-weight: 600;
+    padding: 4px 14px; border-radius: 6px;
+    background: var(--primary-bg); color: var(--primary);
+    border: 1px solid rgba(30,64,175,0.2);
+    transition: all 0.25s; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .timeline-item:hover .tl-expand-hint { transform: scale(1.05); }
+  .timeline-item.open .tl-expand-hint { opacity: 0.5; }
+  .tl-body {
+    max-height: 0; overflow: hidden; transition: max-height 0.4s; margin-top: 0;
+    width: 100%; flex-basis: 100%;
+  }
+  .timeline-item.open .tl-body { max-height: 500px; margin-top: 0.75rem; }
+  .tl-body p { font-size: 0.85rem; color: var(--text-dim); line-height: 1.7; }
+
+  /* ── Donut Chart ── */
+  .donut-container {
+    display: flex; align-items: center; justify-content: center;
+    gap: 2rem; flex-wrap: wrap; margin: 1.5rem 0;
+  }
+  .donut-svg { width: 200px; height: 200px; }
+  .donut-legend { display: flex; flex-direction: column; gap: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+  .legend-val { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 0.82rem; }
+
+  /* ── Heatmap ── */
+  .heatmap-table { width: 100%; border-collapse: collapse; }
+  .heatmap-table th {
+    padding: 10px 14px; font-size: 0.75rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-dim);
+    background: var(--surface2); border-bottom: 1px solid var(--border-light);
+  }
+  .heatmap-table td {
+    padding: 12px 14px; text-align: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
+    font-weight: 600; border-bottom: 1px solid var(--border-light);
+    transition: transform 0.2s;
+  }
+  .heatmap-table td:hover { transform: scale(1.05); }
+  .heatmap-table td.text-cell { font-family: 'Inter', sans-serif; text-align: left; font-weight: 600; }
+  .hm-high { background: rgba(22,163,74,0.15); color: var(--green); }
+  .hm-mid { background: rgba(217,119,6,0.12); color: var(--amber); }
+  .hm-low { background: rgba(220,38,38,0.12); color: var(--red); }
+  .hm-score-high { background: rgba(22,163,74,0.2); color: var(--green); font-weight: 800; font-size: 1rem; }
+  .hm-score-mid { background: rgba(217,119,6,0.15); color: var(--amber); font-weight: 800; font-size: 1rem; }
+  .hm-score-low { background: rgba(220,38,38,0.15); color: var(--red); font-weight: 800; font-size: 1rem; }
+
+  /* ── Line Chart ── */
+  .line-chart-container {
+    position: relative; background: var(--surface);
+    border: 1px solid var(--border-light); border-radius: 14px;
+    padding: 1.5rem; margin: 1.5rem 0; box-shadow: var(--shadow-sm);
+    overflow-x: auto;
+  }
+  .line-chart-svg { width: 100%; height: 280px; }
+  .chart-tooltip {
+    position: absolute; background: var(--text);
+    color: #fff; padding: 6px 12px; border-radius: 8px;
+    font-size: 0.78rem; font-family: 'JetBrains Mono', monospace;
+    font-weight: 600; pointer-events: none; opacity: 0;
+    transition: opacity 0.2s; z-index: 10; white-space: nowrap;
+  }
+
+  /* ── Bubble Chart ── */
+  .bubble-chart-container {
+    position: relative; background: var(--surface);
+    border: 1px solid var(--border-light); border-radius: 14px;
+    padding: 1.5rem; margin: 1.5rem 0; box-shadow: var(--shadow-sm);
+  }
+
+  /* ── Tag Cloud (tools section) ── */
+  .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; margin: 1rem 0; }
+  .tag {
+    padding: 6px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 500;
+    background: var(--surface2); border: 1px solid var(--border-light);
+    color: var(--text-dim); transition: all 0.2s;
+  }
+  .tag:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-2px); }
+  .tag.large { font-size: 1rem; font-weight: 700; padding: 8px 18px; }
+  .tag.medium { font-size: 0.9rem; font-weight: 600; }
+
+  /* ── Word Cloud ── */
+  .word-cloud-container {
+    position: relative; width: 100%; height: 320px;
+    background: var(--surface); border: 1px solid var(--border-light);
+    border-radius: 14px; overflow: hidden; margin: 1rem 0;
+    box-shadow: var(--shadow-sm);
+  }
+  .word-cloud-container .wc-word {
+    position: absolute; font-family: 'Inter', sans-serif;
+    cursor: default; transition: all 0.3s; white-space: nowrap;
+    opacity: 0.85;
+  }
+  .word-cloud-container .wc-word:hover {
+    opacity: 1; transform: scale(1.12);
+  }
+
+  /* ── Code Block ── */
+  .code-block {
+    background: var(--surface2); border: 1px solid var(--border-light);
+    border-radius: 10px; padding: 1rem 1.25rem; margin: 1rem 0;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
+    color: var(--text-dim); line-height: 1.8; overflow-x: auto;
+    white-space: pre-wrap;
+  }
+  .code-block .kw { color: var(--primary); font-weight: 600; }
+  .code-block .fn { color: var(--teal); }
+  .code-block .str { color: var(--green); }
+  .code-block .comment { color: var(--text-muted); font-style: italic; }
+  .code-label {
+    display: inline-block; font-size: 0.68rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--text-muted); margin-bottom: 0.25rem;
+  }
+
+  /* ── Conclusion Box ── */
+  .conclusion-box {
+    background: var(--surface); border: 1px solid var(--border-light);
+    border-radius: 20px; padding: 2.5rem; position: relative;
+    overflow: hidden; box-shadow: var(--shadow-md);
+  }
+  .conclusion-box::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: var(--gradient-hero);
+  }
+  .conclusion-box h3 { font-size: 1.4rem; font-weight: 800; margin-bottom: 1rem; }
+  .conclusion-box p { font-size: 0.92rem; color: var(--text-dim); line-height: 1.8; margin-bottom: 0.75rem; }
+
+  /* ── Stacked Bar ── */
+  .stacked-bar-container { margin: 1.5rem 0; }
+  .stacked-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .stacked-label { width: 120px; flex-shrink: 0; font-size: 0.82rem; font-weight: 600; text-align: right; }
+  .stacked-track { flex: 1; height: 32px; display: flex; border-radius: 6px; overflow: hidden; }
+  .stacked-seg {
+    height: 100%; display: flex; align-items: center; justify-content: center;
+    font-size: 0.68rem; font-weight: 700; color: #fff;
+    font-family: 'JetBrains Mono', monospace;
+    transition: flex 1s ease-out; position: relative;
+    cursor: default;
+  }
+  .stacked-seg:hover { opacity: 0.85; }
+
+  /* ── Stat Comparison ── */
+  .stat-compare {
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    gap: 1rem; align-items: center; margin: 2rem 0;
+    padding: 1.5rem; background: var(--surface);
+    border: 1px solid var(--border-light); border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-box { text-align: center; }
+  .stat-box .stat-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em; margin-bottom: 0.25rem; }
+  .stat-box .stat-val { font-size: 2rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+  .stat-vs { font-size: 0.85rem; font-weight: 700; color: var(--text-muted); }
+
+  /* ── Dashed Line for charts ── */
+  .bar-track .dashed-line {
+    position: absolute; top: 0; bottom: 0; width: 2px;
+    border-left: 2px dashed var(--red); z-index: 2;
+  }
+
+  /* ── Utilities ── */
+  .divider { height: 1px; background: var(--border-light); margin: 2.5rem 0; }
+  .fade-in { opacity: 0; transform: translateY(20px); transition: all 0.6s ease-out; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+  .mt-1 { margin-top: 1rem; }
+  .mt-2 { margin-top: 2rem; }
+  .mb-1 { margin-bottom: 1rem; }
+  .mb-2 { margin-bottom: 2rem; }
+  .text-center { text-align: center; }
+  .text-sm { font-size: 0.85rem; }
+  .text-dim { color: var(--text-dim); }
+
+  /* ── Prompt Table ── */
+  .prompt-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .prompt-table th {
+    background: var(--surface2); padding: 10px 12px; text-align: left;
+    font-weight: 600; font-size: 0.72rem; text-transform: uppercase;
+    color: var(--text-dim); border-bottom: 1px solid var(--border-light);
+  }
+  .prompt-table td {
+    padding: 10px 12px; border-bottom: 1px solid var(--border-light);
+    font-family: 'Inter', sans-serif; vertical-align: top;
+    color: var(--text-dim); line-height: 1.6;
+  }
+  .prompt-table tr:hover td { background: var(--primary-bg); }
+  .prompt-table tr.key-prompt td { background: rgba(13,148,136,0.05); border-left: 3px solid var(--teal); }
+  .prompt-table tr.key-prompt:hover td { background: rgba(13,148,136,0.10); }
+  .prompt-table tr.key-prompt td:first-child { font-weight:700; color: var(--teal); }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .container { padding: 0 1rem; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .nav a { padding: 10px 8px; font-size: 0.68rem; }
+    .bar-label { width: 120px; font-size: 0.72rem; }
+    .stat-compare { grid-template-columns: 1fr; }
+    .card-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ HERO ═══════════════════════ -->
+<div class="hero">
+  <div class="hero-badge">Central Bank of Ireland &mdash; Data Challenge 2025</div>
+  <h1>The <span class="accent">Resilience</span> Gap</h1>
+  <hr class="hero-rule">
+  <p class="subtitle">Are Smaller PSPs More Vulnerable to Outages?</p>
+  <p class="sub-info">ACC41280 &mdash; Accounting &amp; Business Analytics &nbsp;|&nbsp; Group 17 &nbsp;|&nbsp; April 2026</p>
+  <p class="team">Max Breen &nbsp;&middot;&nbsp; Ian Thames Jaffarrt &nbsp;&middot;&nbsp; Ramez Al Rabadi &nbsp;&middot;&nbsp; James Fitzgerald<br>Mohit Singh Jetu Singh &nbsp;&middot;&nbsp; Santosh Srinivas Neelakantan</p>
+  <div class="hero-pillars">
+    <a href="#exec-summary" class="hero-pill blue">Executive Summary</a>
+    <a href="#psp-landscape" class="hero-pill teal">PSP Landscape</a>
+    <a href="#transactions" class="hero-pill amber">Transactions</a>
+    <a href="#outages" class="hero-pill green">Outages</a>
+    <a href="#resilience-score" class="hero-pill blue">Resilience Score</a>
+    <a href="#findings" class="hero-pill teal">Findings</a>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll to explore</span>
+    <span>&#9660;</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════ NAV ═══════════════════════ -->
+<nav class="nav" id="nav">
+  <a href="#exec-summary"><span class="nav-num">1</span>Summary</a>
+  <a href="#methodology"><span class="nav-num">2</span>Methodology</a>
+  <a href="#data-overview"><span class="nav-num">3</span>Data</a>
+  <a href="#psp-landscape"><span class="nav-num">4</span>PSP Landscape</a>
+  <a href="#transactions"><span class="nav-num">5</span>Transactions</a>
+  <a href="#outages"><span class="nav-num">6</span>Outages</a>
+  <a href="#settlement"><span class="nav-num">7</span>Settlement</a>
+  <a href="#cross-dataset"><span class="nav-num">8</span>Cross-Dataset</a>
+  <a href="#channels"><span class="nav-num">9</span>Channels</a>
+  <a href="#consumer-impact"><span class="nav-num">10</span>Consumer</a>
+  <a href="#statistics"><span class="nav-num">11</span>Statistics</a>
+  <a href="#resilience-score"><span class="nav-num">12</span>Resilience</a>
+  <a href="#outage-trends"><span class="nav-num">13</span>Trends</a>
+  <a href="#ireland"><span class="nav-num">14</span>Ireland</a>
+  <a href="#findings"><span class="nav-num">15</span>Findings</a>
+  <a href="#limitations"><span class="nav-num">16</span>Limitations</a>
+  <a href="#appendix"><span class="nav-num">17</span>Appendix</a>
+</nav>
+
+<!-- Interactive notice -->
+<div style="max-width:900px;margin:1.5rem auto 0;padding:14px 24px;background:linear-gradient(135deg,rgba(30,64,175,0.05),rgba(13,148,136,0.05));border:1px solid rgba(30,64,175,0.15);border-radius:6px;display:flex;align-items:center;gap:12px;font-size:0.85rem;color:#475569;line-height:1.6;">
+  <span style="font-size:1.3rem;">&#9432;</span>
+  <span><strong>Interactive report:</strong> This document contains many expandable, click-to-reveal sections throughout. Please click on tiles, headers, and cards to explore the full depth of analysis beneath each topic.</span>
+</div>
+
+<!-- ═══════════════════════ I. EXECUTIVE SUMMARY ═══════════════════════ -->
+<section id="exec-summary">
+  <div class="container">
+    <div class="fade-in">
+      <div class="section-label blue">Section I</div>
+      <h2 class="section-title">Executive Summary</h2>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.1s">
+      <p class="body-text">This report presents the findings of Group 17's investigation into operational resilience across the Irish payments ecosystem. Acting as Supervisory Technology (SupTech) analysts advising the Central Bank of Ireland, we examined whether smaller Payment Service Providers (PSPs) are disproportionately vulnerable to system disruptions, a question we have framed as &ldquo;<strong>The Resilience Gap</strong>.&rdquo;</p>
+
+      <p class="body-text">Using six linked datasets spanning retail transactions (<strong>D01</strong>), settlement logs (<strong>D03</strong>), system outages (<strong>D05</strong>), PSP profiles (<strong>D06</strong>), access channels (<strong>D07</strong>), and consumer profiles (<strong>D10</strong>), we analysed <strong>120,000</strong> sampled transactions, <strong>200 outage events</strong>, <strong>698 PSPs</strong>, <strong>10,000</strong> access channels, and <strong>10,000</strong> consumer profiles from the full calendar year 2024. Our analytical process was AI-assisted, using Claude and Python as the primary exploration tools, with critical human judgement applied at every stage.</p>
+
+      <p class="body-text">The analysis was deliberately exploratory rather than model-driven. Following Daniel's guidance, we focused on asking good questions of the data, critically evaluating dataset quality, and documenting our AI-assisted analytical process. The findings below emerged from that process.</p>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.15s">
+      <h3 style="font-size:1.1rem;font-weight:700;margin:2rem 0 1rem;">Key Findings</h3>
+      <div class="card-grid">
+        <div class="card blue-top expandable" onclick="this.classList.toggle('expanded')" style="cursor:pointer;">
+          <div class="card-title">1. The Resilience Gap Is Structural, Not Transactional <span class="card-expand-hint">Click to expand &#9660;</span></div>
+          <div class="card-text"><strong>The Resilience Gap</strong> is <strong>structural, not transactional</strong>. Average failure rates are <strong>statistically indistinguishable</strong> across PSP sizes (<strong>~2%</strong>, chi-square <strong>p = 0.458</strong>). The gap manifests in infrastructure: Micro/Small PSPs have <strong>37x</strong> fewer channels, <strong>4.7x</strong> less channel diversity, and offer <strong>1.8x</strong> fewer services than Large PSPs.</div>
+        </div>
+        <div class="card teal-top expandable" onclick="this.classList.toggle('expanded')" style="cursor:pointer;">
+          <div class="card-title">2. Instant Payment Readiness Shows a Statistically Significant Gradient <span class="card-expand-hint">Click to expand &#9660;</span></div>
+          <div class="card-text">Instant payment readiness shows a statistically significant gradient. <strong>86.7%</strong> of Large PSPs are instant-ready vs just <strong>60.9%</strong> of Micro/Small (<strong>&chi;&sup2; = 22.47</strong>, <strong>p &lt; 0.001</strong>). In Ireland specifically, this gap widens to <strong>80.0%</strong> vs <strong>56.4%</strong>.</div>
+        </div>
+        <div class="card red-top expandable" onclick="this.classList.toggle('expanded')" style="cursor:pointer;">
+          <div class="card-title">3. Tail Risk Is Concentrated in Smaller Providers <span class="card-expand-hint">Click to expand &#9660;</span></div>
+          <div class="card-text"><strong>Tail risk</strong> is concentrated in smaller providers. <strong>13 of the top 15</strong> highest failure-rate PSPs are Micro/Small. Individual rates reach <strong>5.6%</strong>. <strong>Zero Large PSPs</strong> appear in the worst 15.</div>
+        </div>
+        <div class="card amber-top expandable" onclick="this.classList.toggle('expanded')" style="cursor:pointer;">
+          <div class="card-title">4. Composite Resilience Score Drops 41% <span class="card-expand-hint">Click to expand &#9660;</span></div>
+          <div class="card-text">A composite resilience score drops <strong>41%</strong> from Large (<strong>76/100</strong>) to Micro/Small (<strong>45/100</strong>), driven primarily by the <strong>channel diversity gap</strong>.</div>
+        </div>
+        <div class="card red-top expandable" onclick="this.classList.toggle('expanded')" style="cursor:pointer;">
+          <div class="card-title">5. Outage Severity Escalated in H2 2024 <span class="card-expand-hint">Click to expand &#9660;</span></div>
+          <div class="card-text">Outage severity escalated in H2 2024. Critical/High events <strong>rose 55%</strong> and transaction impact <strong>nearly tripled</strong>, making the resilience gap increasingly urgent.</div>
+        </div>
+        <div class="card green-top expandable" onclick="this.classList.toggle('expanded')" style="cursor:pointer;">
+          <div class="card-title">6. 60% of Customers on Micro/Small PSPs <span class="card-expand-hint">Click to expand &#9660;</span></div>
+          <div class="card-text"><strong>60%</strong> of customers and the vast majority of vulnerable customers rely on Micro/Small PSPs, amplifying the consumer protection implications of any structural weakness.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.2s">
+      <div class="conclusion-box" style="margin-top:2rem;">
+        <p>We conclude that while the Irish payment system performs reliably on average, a structural vulnerability exists beneath the surface. Smaller PSPs lack the infrastructure redundancy, <strong>channel diversity</strong>, and operational capacity to absorb severe disruptions. As the ecosystem shifts toward real-time payments and outages grow more severe, this gap represents a supervisory risk that warrants proactive regulatory attention.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ II. METHODOLOGY ═══════════════════════ -->
+<section id="methodology" class="alt">
+  <div class="container">
+    <div class="fade-in">
+      <div class="section-label teal">Section II</div>
+      <h2 class="section-title">Methodology</h2>
+    </div>
+
+    <!-- 2.1 Research Approach -->
+    <div class="fade-in" style="transition-delay:0.1s">
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>2.1 Research Approach</span>
+          <span class="accordion-tag blue">Click to expand</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p class="body-text">Our approach was designed as an exploratory, consultant-style investigation rather than a predictive modelling exercise. We adopted the perspective of a partner-level advisory team briefing the Central Bank on the state of operational resilience across its regulated PSP landscape. The analytical process was iterative: we began by profiling each dataset, identified a connecting theme (resilience), and progressively deepened our investigation as patterns emerged.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.2 Tools & Technology -->
+    <div class="fade-in" style="transition-delay:0.15s">
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>2.2 Tools &amp; Technology</span>
+          <span class="accordion-tag blue">Click to expand</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p class="body-text">The following tools were used throughout the project:</p>
+            <div class="tag-cloud mb-2">
+              <span class="tag large">Python (via AI-assisted coding)</span>
+              <span class="tag medium">Claude (Anthropic)</span>
+              <span class="tag medium">ChatGPT (OpenAI)</span>
+              <span class="tag">Microsoft Excel</span>
+              <span class="tag">Matplotlib</span>
+              <span class="tag">SciPy</span>
+              <span class="tag">openpyxl</span>
+            </div>
+            <ul style="font-size:0.9rem;color:var(--text-dim);line-height:1.8;margin-left:1.5rem;margin-bottom:1.5rem;">
+              <li><strong style="color:var(--text);">Python (via AI-assisted coding)</strong> &mdash; primary tool for data loading, transformation, statistical testing, and visualisation</li>
+              <li><strong style="color:var(--text);">Claude (Anthropic)</strong> &mdash; primary AI assistant for code generation, analytical exploration, and interpretation</li>
+              <li><strong style="color:var(--text);">ChatGPT (OpenAI)</strong> &mdash; used for supplementary research and cross-checking of analytical approaches</li>
+              <li><strong style="color:var(--text);">Microsoft Excel</strong> &mdash; used for initial data inspection and ad-hoc verification of computed results</li>
+              <li><strong style="color:var(--text);">Matplotlib</strong> &mdash; Python library used for all chart generation</li>
+              <li><strong style="color:var(--text);">SciPy</strong> &mdash; used for chi-square statistical significance testing</li>
+              <li><strong style="color:var(--text);">openpyxl</strong> &mdash; used for reading the Excel-based datasets into Python</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.3 Analytical Process -->
+    <div class="fade-in" style="transition-delay:0.2s">
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>2.3 Analytical Process</span>
+          <span class="accordion-tag blue">Click to expand</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+      <p class="body-text" style="margin-bottom:1rem;">Our analysis followed a structured sequence:</p>
+      <div class="timeline">
+        <div class="timeline-item" onclick="this.classList.toggle('open')">
+          <span class="tl-step">1</span>
+          <span class="tl-phase">Data Profiling</span>
+          <span class="tl-expand-hint">Click to expand &#9660;</span>
+          <div class="tl-body"><p>Loaded all six datasets, examined dimensions, data types, and completeness.</p></div>
+        </div>
+        <div class="timeline-item" onclick="this.classList.toggle('open')">
+          <span class="tl-step">2</span>
+          <span class="tl-phase">Size Classification</span>
+          <span class="tl-expand-hint">Click to expand &#9660;</span>
+          <div class="tl-body"><p>Developed a PSP classification framework (Large/Medium/Small/Micro-Small) based on the total_assets_tier field in D06.</p></div>
+        </div>
+        <div class="timeline-item" onclick="this.classList.toggle('open')">
+          <span class="tl-step">3</span>
+          <span class="tl-phase">Univariate Analysis</span>
+          <span class="tl-expand-hint">Click to expand &#9660;</span>
+          <div class="tl-body"><p>Profiled each dataset independently (transaction status, outage severity, channel types, consumer segments).</p></div>
+        </div>
+        <div class="timeline-item" onclick="this.classList.toggle('open')">
+          <span class="tl-step">4</span>
+          <span class="tl-phase">Cross-Dataset Linkage</span>
+          <span class="tl-expand-hint">Click to expand &#9660;</span>
+          <div class="tl-body"><p>Joined D01&harr;D03 via transaction_id and matched D01 timestamps against D05 outage windows.</p></div>
+        </div>
+        <div class="timeline-item" onclick="this.classList.toggle('open')">
+          <span class="tl-step">5</span>
+          <span class="tl-phase">Comparative Analysis</span>
+          <span class="tl-expand-hint">Click to expand &#9660;</span>
+          <div class="tl-body"><p>Computed all key metrics segmented by PSP size to test the resilience gap hypothesis.</p></div>
+        </div>
+        <div class="timeline-item" onclick="this.classList.toggle('open')">
+          <span class="tl-step">6</span>
+          <span class="tl-phase">Statistical Testing</span>
+          <span class="tl-expand-hint">Click to expand &#9660;</span>
+          <div class="tl-body"><p>Applied chi-square tests to determine whether observed differences were significant.</p></div>
+        </div>
+        <div class="timeline-item" onclick="this.classList.toggle('open')">
+          <span class="tl-step">7</span>
+          <span class="tl-phase">Composite Scoring</span>
+          <span class="tl-expand-hint">Click to expand &#9660;</span>
+          <div class="tl-body"><p>Built a weighted resilience index to synthesise multiple dimensions into a single metric.</p></div>
+        </div>
+        <div class="timeline-item" onclick="this.classList.toggle('open')">
+          <span class="tl-step">8</span>
+          <span class="tl-phase">Ireland-Specific Filtering</span>
+          <span class="tl-expand-hint">Click to expand &#9660;</span>
+          <div class="tl-body"><p>Repeated core analyses for Irish PSPs only to ensure relevance to the Central Bank.</p></div>
+        </div>
+        <div class="timeline-item" onclick="this.classList.toggle('open')">
+          <span class="tl-step">9</span>
+          <span class="tl-phase">Critical Evaluation</span>
+          <span class="tl-expand-hint">Click to expand &#9660;</span>
+          <div class="tl-body"><p>Identified data quality issues, sampling limitations, and areas where conclusions are constrained.</p></div>
+        </div>
+      </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.4 Role of AI -->
+    <div class="fade-in" style="transition-delay:0.25s">
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>2.4 Role of AI</span>
+          <span class="accordion-tag blue">Click to expand</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p class="body-text">AI was integral to our analytical workflow but <strong>not a substitute for judgement</strong>. We used Claude to generate Python code for data loading, transformation, and visualisation. Critically, we directed the analysis at every stage, choosing which questions to ask, which comparisons to make, and how to interpret results. The AI accelerated our ability to explore large datasets, but the research question, analytical framework, and supervisory recommendations are <strong>our own original intellectual property</strong>.</p>
+            <p class="body-text">Where the AI produced counter-intuitive results (e.g., lower failure rates during outages), we investigated rather than accepted them at face value, ultimately attributing the result to sampling limitations. Where the AI flagged data quality issues (e.g., <strong>D03</strong>&rsquo;s 100% settlement success rate), we verified independently and incorporated these as genuine findings. A full AI Prompt Log is provided in Section XVII.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ III. DATA OVERVIEW ═══════════════════════ -->
+<section id="data-overview">
+  <div class="container">
+    <div class="fade-in">
+      <div class="section-label green">Section III</div>
+      <h2 class="section-title">Data Overview &amp; Quality Assessment</h2>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.1s">
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>Data Loading Process</span>
+          <span class="accordion-tag green">Click to expand</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p class="body-text">The Central Bank Data Challenge provided synthetic datasets simulating the Irish and Italian payments ecosystem for 2024. We selected six datasets that logically connect to our resilience theme. All were loaded from a single Excel workbook using Python&rsquo;s openpyxl library.</p>
+
+            <span class="code-label">Python &mdash; Data Loading</span>
+            <div class="code-block"><span class="kw">import</span> openpyxl
+
+wb = openpyxl.<span class="fn">load_workbook</span>(<span class="str">'All Data Sets Compiled.xlsx'</span>, data_only=<span class="kw">True</span>)
+<span class="fn">print</span>(<span class="str">'Sheets:'</span>, wb.sheetnames)
+<span class="comment"># ['D01_transactions (ALL months)', 'D03_Settlement_Logs',</span>
+<span class="comment">#  'D05_System Outages', "D06_PSP's", 'D07_Access_Channels',</span>
+<span class="comment">#  'D10_Profiles', 'Record_Count_Summary']</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.12s">
+      <div class="alert info" style="margin-bottom:1.25rem;">
+        <span class="alert-icon">&#128279;</span>
+        <div><strong>Data Source:</strong> All datasets were extracted from the Central Bank of Ireland&rsquo;s sandbox Jupyter Notebook environment. <a href="https://cbofi-sandbox.nayaone.com/user/maxwell.breen/lab/tree/Data_Challenge_Getting_Started_Guide.ipynb" target="_blank" rel="noopener" style="color:var(--primary);font-weight:600;text-decoration:underline;">View the Jupyter Notebook &rarr;</a></div>
+      </div>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.15s">
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Dataset</th><th>Description</th><th>Total Records</th><th>Sample Loaded</th><th>Coverage</th></tr></thead>
+          <tbody>
+            <tr><td class="text-cell highlight">D01</td><td class="text-cell">Retail Transactions</td><td>~5,000,000</td><td>120,000</td><td class="amber-text">2.4%</td></tr>
+            <tr><td class="text-cell highlight">D03</td><td class="text-cell">Settlement Logs</td><td>3,312,099</td><td>10,000</td><td class="amber-text">0.3%</td></tr>
+            <tr><td class="text-cell highlight">D05</td><td class="text-cell">System Outages</td><td>200</td><td>200</td><td class="green-text">100%</td></tr>
+            <tr><td class="text-cell highlight">D06</td><td class="text-cell">PSP Profiles</td><td>698</td><td>698</td><td class="green-text">100%</td></tr>
+            <tr><td class="text-cell highlight">D07</td><td class="text-cell">Access Channels</td><td>34,848</td><td>10,000</td><td class="amber-text">28.7%</td></tr>
+            <tr><td class="text-cell highlight">D10</td><td class="text-cell">Consumer Profiles</td><td>1,000,000</td><td>10,000</td><td class="amber-text">1.0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 3.1 Dataset Selection Rationale -->
+    <div class="fade-in" style="transition-delay:0.2s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:2rem 0 1rem;">3.1 Dataset Selection Rationale</h3>
+      <p class="body-text" style="margin-bottom:1rem;">Each dataset was chosen for its relevance to the resilience question:</p>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>D01 &mdash; Transactions</span>
+          <span class="accordion-tag blue">Outcome Variable</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">Provides the outcome variable &mdash; transaction success/failure rates that may differ by PSP size.</div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>D03 &mdash; Settlement Logs</span>
+          <span class="accordion-tag teal">Performance</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">Enables measurement of processing performance and settlement latency.</div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>D05 &mdash; Outages</span>
+          <span class="accordion-tag green">Shock Events</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">The "shock" events &mdash; system disruptions whose impact we aim to trace.</div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>D06 &mdash; PSP Profiles</span>
+          <span class="accordion-tag blue">Classification</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">The classification backbone &mdash; PSP size, type, instant readiness, services offered.</div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>D07 &mdash; Access Channels</span>
+          <span class="accordion-tag teal">Redundancy</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">Infrastructure depth &mdash; a proxy for operational redundancy.</div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>D10 &mdash; Consumer Profiles</span>
+          <span class="accordion-tag green">Impact</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">Impact dimension &mdash; who is affected when smaller PSPs fail?</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3.2 Data Quality Observations -->
+    <div class="fade-in" style="transition-delay:0.25s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:2rem 0 1rem;">3.2 Data Quality Observations</h3>
+      <p class="body-text">Before conducting substantive analysis, we profiled each dataset for quality issues. Several were identified early and shaped our analytical approach.</p>
+      <div class="alert warn">
+        <span class="alert-icon">!</span>
+        <div><strong>Sampling caps (D01):</strong> Each month is capped at 10,000 records from populations of ~400,000. This <strong>2.4%</strong> sample is adequate for broad patterns but constrains rare-event analysis (e.g., transactions during outages).</div>
+      </div>
+      <div class="alert danger">
+        <span class="alert-icon">!!</span>
+        <div><strong>D03 anomalies:</strong> All 10,000 settlement logs show 'Settled' status with zero failures, zero retries, and no error codes. A perfect correlation exists between rail type and performance (Card_Scheme = Normal, STEP2 = Delayed). These patterns suggest data generation simplifications.</div>
+      </div>
+      <div class="alert warn">
+        <span class="alert-icon">!</span>
+        <div><strong>D05 attribution gap:</strong> Outages record which system was affected (e.g., Mobile_Banking, STEP2) but not which specific PSPs were impacted. This limits direct measurement of PSP-level outage effects.</div>
+      </div>
+      <div class="alert info">
+        <span class="alert-icon">i</span>
+        <div><strong>D06 market share:</strong> Volume market share values sum to &gt;100%, suggesting bilateral counting or methodology issues.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ IV. PSP LANDSCAPE ═══════════════════════ -->
+<section id="psp-landscape" class="alt">
+  <div class="container">
+    <div class="fade-in">
+      <div class="section-label blue">Section IV</div>
+      <h2 class="section-title">PSP Landscape Analysis</h2>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.05s">
+      <p class="body-text">Understanding the structure of the PSP ecosystem is foundational to the resilience question. If the system is dominated by a few large players, a <strong>resilience gap</strong> in smaller PSPs is a niche concern. If, however, smaller PSPs serve a majority of customers, it becomes a systemic issue.</p>
+    </div>
+
+    <!-- 4.1 Size Classification -->
+    <div class="fade-in" style="transition-delay:0.1s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:1.5rem 0 1rem;">4.1 Size Classification Framework</h3>
+      <p class="body-text" style="margin-bottom:1rem;">We classified all <strong>698 PSPs</strong> into four tiers based on the total_assets_tier field:</p>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>Classification Code &amp; Commentary</span>
+          <span class="accordion-tag blue">Click to expand</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <span class="code-label">Python &mdash; PSP Classification</span>
+            <div class="code-block"><span class="kw">def</span> <span class="fn">classify_size</span>(psp):
+    tier = psp[<span class="str">'total_assets_tier'</span>]
+    <span class="kw">if</span> tier == <span class="str">'Tier_1_Systemic'</span>:
+        <span class="kw">return</span> <span class="str">'Large'</span>
+    <span class="kw">elif</span> tier == <span class="str">'Tier_2_Large'</span>:
+        <span class="kw">return</span> <span class="str">'Medium'</span>
+    <span class="kw">elif</span> tier == <span class="str">'Tier_3_Medium'</span>:
+        <span class="kw">return</span> <span class="str">'Small'</span>
+    <span class="kw">elif</span> tier <span class="kw">in</span> [<span class="str">'Tier_4_Small'</span>, <span class="str">'Tier_5_Micro'</span>]:
+        <span class="kw">return</span> <span class="str">'Micro/Small'</span>
+    <span class="kw">return</span> <span class="str">'Unknown'</span>
+
+psp_size_map = {p[<span class="str">'psp_id'</span>]: <span class="fn">classify_size</span>(p) <span class="kw">for</span> p <span class="kw">in</span> psps}</div>
+
+            <p class="body-text">Over <strong>82%</strong> of PSPs are Small or Micro/Small. This 'long tail' of smaller providers is a defining structural feature of the ecosystem and is central to our resilience argument.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Size Category</th><th>Count</th><th>Share of PSPs</th><th>Asset Tier</th><th>Avg Customers</th></tr></thead>
+          <tbody>
+            <tr><td class="text-cell highlight">Large</td><td>15</td><td>2.1%</td><td>Tier 1 (Systemic)</td><td>2,005,188</td></tr>
+            <tr><td class="text-cell">Medium</td><td>110</td><td>15.8%</td><td>Tier 2 (Large)</td><td>555,531</td></tr>
+            <tr><td class="text-cell">Small</td><td>148</td><td>21.2%</td><td>Tier 3 (Medium)</td><td>57,075</td></tr>
+            <tr><td class="text-cell amber-text">Micro/Small</td><td>425</td><td>60.9%</td><td>Tier 4/5 (Small/Micro)</td><td>12,418</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4.2 Ecosystem Composition -->
+    <div class="fade-in" style="transition-delay:0.15s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:2rem 0 1rem;">4.2 Ecosystem Composition by PSP Type</h3>
+      <p class="body-text">Large PSPs are exclusively commercial banks. As we move down the size spectrum, the ecosystem diversifies into EMI/Fintechs (<strong>35%</strong> of Micro/Small), Credit Unions (<strong>33%</strong>), and Payment Institutions (<strong>22%</strong>). These newer and niche players may have different operational maturity levels, which is directly relevant to resilience.</p>
+
+      <div class="stacked-bar-container" id="ecosystem-chart">
+        <div class="stacked-row">
+          <div class="stacked-label">Large</div>
+          <div class="stacked-track">
+            <div class="stacked-seg" style="flex:12;background:var(--primary);" title="Commercial Bank: 12">12</div>
+            <div class="stacked-seg" style="flex:2;background:var(--teal);" title="EMI/Fintech: 2">2</div>
+            <div class="stacked-seg" style="flex:1;background:var(--amber);" title="Other: 1">1</div>
+          </div>
+        </div>
+        <div class="stacked-row">
+          <div class="stacked-label">Medium</div>
+          <div class="stacked-track">
+            <div class="stacked-seg" style="flex:35;background:var(--primary);" title="Commercial Bank: 35">35</div>
+            <div class="stacked-seg" style="flex:28;background:var(--teal);" title="EMI/Fintech: 28">28</div>
+            <div class="stacked-seg" style="flex:18;background:var(--amber);" title="PI: 18">18</div>
+            <div class="stacked-seg" style="flex:15;background:var(--green);" title="Credit Union: 15">15</div>
+            <div class="stacked-seg" style="flex:8;background:#6366f1;" title="BigTech: 8">8</div>
+            <div class="stacked-seg" style="flex:6;background:#8b5cf6;" title="Building Soc: 6">6</div>
+          </div>
+        </div>
+        <div class="stacked-row">
+          <div class="stacked-label">Small</div>
+          <div class="stacked-track">
+            <div class="stacked-seg" style="flex:30;background:var(--primary);" title="Commercial Bank: 30">30</div>
+            <div class="stacked-seg" style="flex:40;background:var(--teal);" title="EMI/Fintech: 40">40</div>
+            <div class="stacked-seg" style="flex:28;background:var(--amber);" title="PI: 28">28</div>
+            <div class="stacked-seg" style="flex:35;background:var(--green);" title="Credit Union: 35">35</div>
+            <div class="stacked-seg" style="flex:8;background:#6366f1;" title="BigTech: 8">8</div>
+            <div class="stacked-seg" style="flex:7;background:#8b5cf6;" title="Building Soc: 7">7</div>
+          </div>
+        </div>
+        <div class="stacked-row">
+          <div class="stacked-label">Micro/Small</div>
+          <div class="stacked-track">
+            <div class="stacked-seg" style="flex:45;background:var(--primary);" title="Commercial Bank: 45">45</div>
+            <div class="stacked-seg" style="flex:150;background:var(--teal);" title="EMI/Fintech: ~150">150</div>
+            <div class="stacked-seg" style="flex:95;background:var(--amber);" title="PI: ~95">95</div>
+            <div class="stacked-seg" style="flex:140;background:var(--green);" title="Credit Union: ~140">140</div>
+            <div class="stacked-seg" style="flex:5;background:#6366f1;" title="BigTech: 5"></div>
+          </div>
+        </div>
+      </div>
+      <div class="donut-legend" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;">
+        <span class="legend-item"><span class="legend-dot" style="background:var(--primary);"></span> Commercial Bank</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--teal);"></span> EMI/Fintech</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--amber);"></span> PI</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--green);"></span> Credit Union</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#6366f1;"></span> BigTech</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#8b5cf6;"></span> Building Soc</span>
+      </div>
+    </div>
+
+    <!-- 4.3 Structural Resilience Indicators -->
+    <div class="fade-in" style="transition-delay:0.2s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:2rem 0 1rem;">4.3 Structural Resilience Indicators</h3>
+      <p class="body-text">Three metrics reveal the infrastructure gap between large and small PSPs: instant payment readiness, service breadth, and <strong>channel infrastructure</strong>.</p>
+
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>Instant Readiness Code &amp; Analysis</span>
+          <span class="accordion-tag blue">Click to expand</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <span class="code-label">Python &mdash; Instant Readiness by Size</span>
+            <div class="code-block"><span class="kw">for</span> size <span class="kw">in</span> [<span class="str">'Large'</span>, <span class="str">'Medium'</span>, <span class="str">'Small'</span>, <span class="str">'Micro/Small'</span>]:
+    group = [p <span class="kw">for</span> p <span class="kw">in</span> psps <span class="kw">if</span> <span class="fn">classify_size</span>(p) == size]
+    ready = <span class="fn">sum</span>(1 <span class="kw">for</span> p <span class="kw">in</span> group <span class="kw">if</span> p[<span class="str">'is_instant_ready'</span>])
+    <span class="fn">print</span>(<span class="str">f"  {size}: {ready}/{len(group)} ({100*ready/len(group):.1f}%)"</span>)
+
+<span class="comment"># Output:  Large: 86.7% | Medium: 80.0% | Small: 75.0% | Micro/Small: 60.9%</span></div>
+
+            <p class="body-text">The gradient from <strong>86.7%</strong> (Large) to <strong>60.9%</strong> (Micro/Small) is statistically significant (<strong>p &lt; 0.001</strong>, see Section XI) and represents a real structural divide in the ecosystem's preparedness for real-time payments.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'tab-instant')">Instant Payment Readiness</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tab-services')">Service Breadth</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tab-channels-infra')">Channel Infrastructure</button>
+      </div>
+
+      <div id="tab-instant" class="tab-panel active">
+        <div class="bar-chart">
+          <div class="bar-row"><span class="bar-label">Large</span><div class="bar-track"><div class="bar-fill green animated-bar" data-width="86.7" style="width:0%">86.7%</div></div></div>
+          <div class="bar-row"><span class="bar-label">Medium</span><div class="bar-track"><div class="bar-fill teal animated-bar" data-width="80" style="width:0%">80.0%</div></div></div>
+          <div class="bar-row"><span class="bar-label">Small</span><div class="bar-track"><div class="bar-fill amber animated-bar" data-width="75" style="width:0%">75.0%</div></div></div>
+          <div class="bar-row"><span class="bar-label">Micro/Small</span><div class="bar-track"><div class="bar-fill red animated-bar" data-width="60.9" style="width:0%">60.9%</div></div></div>
+        </div>
+      </div>
+
+      <div id="tab-services" class="tab-panel">
+        <div class="bar-chart">
+          <div class="bar-row"><span class="bar-label">Large</span><div class="bar-track"><div class="bar-fill blue animated-bar" data-width="100" style="width:0%">6.9 services</div></div></div>
+          <div class="bar-row"><span class="bar-label">Medium</span><div class="bar-track"><div class="bar-fill teal animated-bar" data-width="72.5" style="width:0%">5.0 services</div></div></div>
+          <div class="bar-row"><span class="bar-label">Small</span><div class="bar-track"><div class="bar-fill amber animated-bar" data-width="71" style="width:0%">4.9 services</div></div></div>
+          <div class="bar-row"><span class="bar-label">Micro/Small</span><div class="bar-track"><div class="bar-fill red animated-bar" data-width="55.1" style="width:0%">3.8 services</div></div></div>
+        </div>
+      </div>
+
+      <div id="tab-channels-infra" class="tab-panel">
+        <div class="bar-chart">
+          <div class="bar-row"><span class="bar-label">Large</span><div class="bar-track"><div class="bar-fill blue animated-bar" data-width="100" style="width:0%">346 channels</div></div></div>
+          <div class="bar-row"><span class="bar-label">Medium</span><div class="bar-track"><div class="bar-fill teal animated-bar" data-width="59" style="width:0%">204 channels</div></div></div>
+          <div class="bar-row"><span class="bar-label">Small</span><div class="bar-track"><div class="bar-fill amber animated-bar" data-width="13.9" style="width:0%">48 channels</div></div></div>
+          <div class="bar-row"><span class="bar-label">Micro/Small</span><div class="bar-track"><div class="bar-fill red animated-bar" data-width="2.6" style="width:0%">9 channels</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ V. TRANSACTIONS ═══════════════════════ -->
+<section id="transactions">
+  <div class="container">
+    <div class="fade-in">
+      <div class="section-label amber">Section V</div>
+      <h2 class="section-title">Transaction Analysis</h2>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.05s">
+      <p class="body-text">The <strong>D01</strong> dataset is the backbone of our analysis, containing <strong>120,000</strong> sampled retail transactions across January&ndash;December 2024. We asked: do smaller PSPs experience higher failure rates?</p>
+
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>Failure Rate Analysis Code &amp; Commentary</span>
+          <span class="accordion-tag amber">Click to expand</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <span class="code-label">Python &mdash; Failure Rates by PSP Size</span>
+            <div class="code-block"><span class="kw">from</span> collections <span class="kw">import</span> defaultdict
+
+size_status = <span class="fn">defaultdict</span>(<span class="kw">lambda</span>: <span class="fn">defaultdict</span>(int))
+<span class="kw">for</span> t <span class="kw">in</span> txns:
+    size = psp_size_map.<span class="fn">get</span>(t[<span class="str">'sender_psp_id'</span>], <span class="str">'Unknown'</span>)
+    size_status[size][t[<span class="str">'status'</span>]] += 1
+
+<span class="comment"># Result:</span>
+<span class="comment">#   Large: 2.14% | Medium: 1.84% | Small: 2.00% | Micro/Small: 2.00%</span></div>
+
+            <p class="body-text">At first glance, failure rates are remarkably similar. Large PSPs actually show the highest rate (<strong>2.14%</strong>), though this likely reflects their smaller sample (2,751 transactions). A chi-square test (Section XI) confirms these differences are <strong>NOT statistically significant</strong> (<strong>p = 0.458</strong>).</p>
+            <p class="body-text"><strong>This is itself an important finding:</strong> the resilience gap does not manifest as higher average failure rates during normal operations. The gap must be sought elsewhere.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5.1 Overall Profile -->
+    <div class="fade-in" style="transition-delay:0.1s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:2rem 0 1rem;">5.1 Overall Transaction Profile</h3>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-value blue">120K</div><div class="kpi-label">Total Transactions</div></div>
+        <div class="kpi"><div class="kpi-value green">97.03%</div><div class="kpi-label">Completed</div></div>
+        <div class="kpi"><div class="kpi-value red">1.98%</div><div class="kpi-label">Failed</div></div>
+        <div class="kpi"><div class="kpi-value amber">0.50%</div><div class="kpi-label">Returned</div></div>
+        <div class="kpi"><div class="kpi-value teal">0.48%</div><div class="kpi-label">Pending</div></div>
+      </div>
+    </div>
+
+    <!-- 5.2 Failure Rates -->
+    <div class="fade-in" style="transition-delay:0.15s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:2rem 0 1rem;">5.2 Failure Rates by PSP Size</h3>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'tab-fail-table')">Table View</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tab-fail-chart')">Chart View</button>
+      </div>
+
+      <div id="tab-fail-table" class="tab-panel active">
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>PSP Size</th><th>Failures</th><th>Total Txns</th><th>Failure Rate</th></tr></thead>
+            <tbody>
+              <tr><td class="text-cell highlight">Large</td><td>59</td><td>2,751</td><td>2.14%</td></tr>
+              <tr><td class="text-cell">Medium</td><td>352</td><td>19,137</td><td>1.84%</td></tr>
+              <tr><td class="text-cell">Small</td><td>502</td><td>25,048</td><td>2.00%</td></tr>
+              <tr><td class="text-cell">Micro/Small</td><td>1,463</td><td>73,064</td><td>2.00%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-fail-chart" class="tab-panel">
+        <div class="bar-chart">
+          <div class="bar-row"><span class="bar-label">Large (2.14%)</span><div class="bar-track"><div class="bar-fill blue animated-bar" data-width="38.2" style="width:0%">2.14%</div></div></div>
+          <div class="bar-row"><span class="bar-label">Medium (1.84%)</span><div class="bar-track"><div class="bar-fill teal animated-bar" data-width="32.9" style="width:0%">1.84%</div></div></div>
+          <div class="bar-row"><span class="bar-label">Small (2.00%)</span><div class="bar-track"><div class="bar-fill amber animated-bar" data-width="35.7" style="width:0%">2.00%</div></div></div>
+          <div class="bar-row"><span class="bar-label">Micro/Small (2.00%)</span><div class="bar-track"><div class="bar-fill red animated-bar" data-width="35.7" style="width:0%">2.00%</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5.3 Monthly Trends -->
+    <div class="fade-in" style="transition-delay:0.2s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:2rem 0 1rem;">5.3 Monthly Failure Rate Trends</h3>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>Monthly Trend Commentary</span>
+          <span class="accordion-tag amber">Click to expand</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p class="body-text">Monthly tracking shows no systematic trend of smaller PSPs performing worse. Large PSPs show the most volatile rates (<strong>1.02%</strong>&ndash;<strong>3.67%</strong>) due to smaller per-month samples (~200&ndash;250 transactions), while Micro/Small rates are the most stable (1.68%&ndash;2.28%).</p>
+          </div>
+        </div>
+      </div>
+      <div class="line-chart-container" id="line-chart-container">
+        <svg class="line-chart-svg" id="monthlyLineChart" viewBox="0 0 800 280"></svg>
+        <div class="chart-tooltip" id="lineTooltip"></div>
+      </div>
+      <div class="donut-legend" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;">
+        <span class="legend-item"><span class="legend-dot" style="background:var(--primary);"></span> Large <span style="font-size:0.75rem;color:var(--text-muted);">(volatile: 1.02%&ndash;3.67%)</span></span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--teal);"></span> Medium</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--amber);"></span> Small</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--red);"></span> Micro/Small</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--text-muted);border-radius:0;height:2px;width:16px;margin-top:5px;"></span> System Avg (1.98%)</span>
+      </div>
+    </div>
+
+    <!-- 5.4 Tail Risk -->
+    <div class="fade-in" style="transition-delay:0.25s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:2rem 0 1rem;">5.4 The Tail-Risk Story</h3>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>Tail-Risk Commentary</span>
+          <span class="accordion-tag amber">Click to expand</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p class="body-text">While averages are similar, the distribution of failure rates across individual PSPs tells a different story. We ranked all PSPs with at least 50 transactions by failure rate:</p>
+            <p class="body-text"><strong>Critical finding:</strong> <strong>13 of the top 15</strong> worst-performing PSPs by failure rate are Micro/Small. Individual rates reach <strong>5.6%</strong> &mdash; nearly 3x the system average. <strong>Zero Large PSPs</strong> appear in the worst 15. While the average is equal, the tails are not.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bar-chart" id="tail-risk-chart">
+        <div class="bar-row"><span class="bar-label" style="font-size:0.72rem;">IT_PI_0344 <span style="color:var(--red);">Micro</span></span><div class="bar-track" style="position:relative;"><div class="bar-fill red animated-bar" data-width="100" style="width:0%">5.6%</div><div class="dashed-line" style="position:absolute;left:35.4%;top:0;bottom:0;width:2px;border-left:2px dashed var(--text-muted);"></div></div></div>
+        <div class="bar-row"><span class="bar-label" style="font-size:0.72rem;">IT_EMI_0171 <span style="color:var(--red);">Micro</span></span><div class="bar-track"><div class="bar-fill red animated-bar" data-width="96.4" style="width:0%">5.4%</div></div></div>
+        <div class="bar-row"><span class="bar-label" style="font-size:0.72rem;">IT_COMM_0031 <span style="color:var(--red);">Micro</span></span><div class="bar-track"><div class="bar-fill red animated-bar" data-width="96.4" style="width:0%">5.4%</div></div></div>
+        <div class="bar-row"><span class="bar-label" style="font-size:0.72rem;">IT_EMI_0191 <span style="color:var(--amber);">Small</span></span><div class="bar-track"><div class="bar-fill amber animated-bar" data-width="91.1" style="width:0%">5.1%</div></div></div>
+        <div class="bar-row"><span class="bar-label" style="font-size:0.72rem;">IT_BUIL_0402 <span style="color:var(--red);">Micro</span></span><div class="bar-track"><div class="bar-fill red animated-bar" data-width="91.1" style="width:0%">5.1%</div></div></div>
+        <div class="bar-row"><span class="bar-label" style="font-size:0.72rem;">IT_EMI_0288 <span style="color:var(--red);">Micro</span></span><div class="bar-track"><div class="bar-fill red animated-bar" data-width="91.1" style="width:0%">5.1%</div></div></div>
+        <div class="bar-row"><span class="bar-label" style="font-size:0.72rem;">IT_COMM_0007 <span style="color:var(--red);">Micro</span></span><div class="bar-track"><div class="bar-fill red animated-bar" data-width="89.3" style="width:0%">5.0%</div></div></div>
+        <div class="bar-row"><span class="bar-label" style="font-size:0.72rem;">IE_CRED_0118 <span style="color:var(--red);">Micro</span></span><div class="bar-track"><div class="bar-fill red animated-bar" data-width="85.7" style="width:0%">4.8%</div></div></div>
+        <div class="bar-row"><span class="bar-label" style="font-size:0.72rem;">IE_EMI__0122 <span style="color:var(--red);">Micro</span></span><div class="bar-track"><div class="bar-fill red animated-bar" data-width="85.7" style="width:0%">4.8%</div></div></div>
+        <div class="bar-row"><span class="bar-label" style="font-size:0.72rem;">IT_CRED_0103 <span style="color:var(--red);">Micro</span></span><div class="bar-track"><div class="bar-fill red animated-bar" data-width="82.1" style="width:0%">4.6%</div></div></div>
+        <div class="bar-row"><span class="bar-label" style="font-size:0.72rem;">IT_PL_0380 <span style="color:var(--red);">Micro</span></span><div class="bar-track"><div class="bar-fill red animated-bar" data-width="80.4" style="width:0%">4.5%</div></div></div>
+        <div class="bar-row"><span class="bar-label" style="font-size:0.72rem;">IE_PL_0280 <span style="color:var(--red);">Micro</span></span><div class="bar-track"><div class="bar-fill red animated-bar" data-width="78.6" style="width:0%">4.4%</div></div></div>
+        <div class="bar-row"><span class="bar-label" style="font-size:0.72rem;">IE_EMI_0299 <span style="color:var(--amber);">Small</span></span><div class="bar-track"><div class="bar-fill amber animated-bar" data-width="78.6" style="width:0%">4.4%</div></div></div>
+        <div class="bar-row"><span class="bar-label" style="font-size:0.72rem;">IE_COMM_0048 <span style="color:var(--amber);">Small</span></span><div class="bar-track"><div class="bar-fill amber animated-bar" data-width="78.6" style="width:0%">4.4%</div></div></div>
+        <div class="bar-row"><span class="bar-label" style="font-size:0.72rem;">IT_COMM_0077 <span style="color:var(--primary);">Medium</span></span><div class="bar-track"><div class="bar-fill blue animated-bar" data-width="76.8" style="width:0%">4.3%</div></div></div>
+      </div>
+      <p class="text-sm text-dim mt-1">Dashed line represents the system average of 1.98%. <span style="color:var(--red);font-weight:600;">Red = Micro/Small</span>, <span style="color:var(--amber);font-weight:600;">Orange = Small</span>, <span style="color:var(--primary);font-weight:600;">Blue = Medium</span>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ VI. OUTAGES ═══════════════════════ -->
+<section id="outages" class="alt">
+  <div class="container">
+    <div class="fade-in">
+      <div class="section-label red">Section VI</div>
+      <h2 class="section-title">System Outage Analysis</h2>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.05s">
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>Outage Overview Commentary</span>
+          <span class="accordion-tag red">Click to expand</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p class="body-text"><strong>D05</strong> contains the full population of <strong>200 outage events</strong> across 2024. These represent the 'shocks' whose differential impact on PSPs is the core of our research question.</p>
+            <p class="body-text">Critical outages account for only 6% of events but last an average of <strong>292.7 minutes</strong> (~5 hours), compared to 10.4 minutes for Low severity. The total annual impact is staggering: <strong>30 million</strong> transactions and <strong>&euro;11.57 billion</strong> in value affected.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6.1 Profile -->
+    <div class="fade-in" style="transition-delay:0.1s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:1.5rem 0 1rem;">6.1 Outage Severity Profile</h3>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-value blue">200</div><div class="kpi-label">Total Outage Events</div></div>
+        <div class="kpi"><div class="kpi-value red">30M</div><div class="kpi-label">Transactions Impacted</div></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'tab-severity-chart')">Severity Breakdown</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tab-duration-chart')">Average Duration</button>
+      </div>
+
+      <div id="tab-severity-chart" class="tab-panel active">
+        <div class="donut-container">
+          <svg class="donut-svg" viewBox="0 0 200 200" id="severityDonut"></svg>
+          <div class="donut-legend">
+            <div class="legend-item"><span class="legend-dot" style="background:var(--red);"></span> Critical <span class="legend-val">6% (12)</span></div>
+            <div class="legend-item"><span class="legend-dot" style="background:var(--amber);"></span> High <span class="legend-val">22% (44)</span></div>
+            <div class="legend-item"><span class="legend-dot" style="background:var(--primary);"></span> Medium <span class="legend-val">32% (64)</span></div>
+            <div class="legend-item"><span class="legend-dot" style="background:var(--teal);"></span> Low <span class="legend-val">40% (80)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-duration-chart" class="tab-panel">
+        <div class="bar-chart">
+          <div class="bar-row"><span class="bar-label">Critical</span><div class="bar-track"><div class="bar-fill red animated-bar" data-width="100" style="width:0%">293 min</div></div><span class="bar-val-outside">292.7 min</span></div>
+          <div class="bar-row"><span class="bar-label">High</span><div class="bar-track"><div class="bar-fill amber animated-bar" data-width="28.3" style="width:0%">83 min</div></div><span class="bar-val-outside">83 min</span></div>
+          <div class="bar-row"><span class="bar-label">Medium</span><div class="bar-track"><div class="bar-fill blue animated-bar" data-width="10.2" style="width:0%">30 min</div></div><span class="bar-val-outside">30 min</span></div>
+          <div class="bar-row"><span class="bar-label">Low</span><div class="bar-track"><div class="bar-fill teal animated-bar" data-width="3.5" style="width:0%">10 min</div></div><span class="bar-val-outside">10.4 min</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6.2 Systems Affected -->
+    <div class="fade-in" style="transition-delay:0.15s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:2rem 0 1rem;">6.2 Transactions Impacted by System</h3>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>System Impact Commentary</span>
+          <span class="accordion-tag red">Click to expand</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p class="body-text">STEP2 outages have the highest per-event transaction impact (avg <strong>556,932</strong>), followed by Card Scheme Mastercard (<strong>332,186</strong>). Mobile Banking, the most frequently disrupted system (35 events), averages <strong>87,751</strong> transactions impacted per event. Since smaller PSPs may rely more heavily on mobile channels with fewer alternatives, Mobile Banking disruptions are particularly relevant to the resilience gap.</p>
+          </div>
+        </div>
+      </div>
+      <div class="bar-chart" id="systems-chart">
+        <div class="bar-row"><span class="bar-label">STEP2</span><div class="bar-track"><div class="bar-fill blue animated-bar" data-width="100" style="width:0%">556,932</div></div></div>
+        <div class="bar-row"><span class="bar-label">Card_Mastercard</span><div class="bar-track"><div class="bar-fill teal animated-bar" data-width="59.6" style="width:0%">332,186</div></div></div>
+        <div class="bar-row"><span class="bar-label">Card_Visa</span><div class="bar-track"><div class="bar-fill green animated-bar" data-width="32" style="width:0%">178,140</div></div></div>
+        <div class="bar-row"><span class="bar-label">Online_Banking</span><div class="bar-track"><div class="bar-fill amber animated-bar" data-width="19.4" style="width:0%">107,910</div></div></div>
+        <div class="bar-row"><span class="bar-label">Mobile_Banking</span><div class="bar-track"><div class="bar-fill blue animated-bar" data-width="15.8" style="width:0%">87,751</div></div></div>
+        <div class="bar-row"><span class="bar-label">TIPS</span><div class="bar-track"><div class="bar-fill teal animated-bar" data-width="12.7" style="width:0%">70,808</div></div></div>
+        <div class="bar-row"><span class="bar-label">TARGET2</span><div class="bar-track"><div class="bar-fill green animated-bar" data-width="11.8" style="width:0%">65,872</div></div></div>
+        <div class="bar-row"><span class="bar-label">RT1</span><div class="bar-track"><div class="bar-fill amber animated-bar" data-width="8.6" style="width:0%">47,941</div></div></div>
+        <div class="bar-row"><span class="bar-label">Core_Banking</span><div class="bar-track"><div class="bar-fill blue animated-bar" data-width="5.4" style="width:0%">30,119</div></div></div>
+      </div>
+    </div>
+
+    <!-- 6.3 Root Causes -->
+    <div class="fade-in" style="transition-delay:0.2s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:2rem 0 1rem;">6.3 Root Cause Distribution</h3>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>Root Cause Commentary</span>
+          <span class="accordion-tag red">Click to expand</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p class="body-text">Technical Failure leads (<strong>27%</strong>), followed by Capacity Exceeded (<strong>20.5%</strong>). The prevalence of capacity-related outages is directly relevant: smaller PSPs with less infrastructure headroom are more likely to hit capacity constraints during peak periods.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'tab-root-chart')">Bar Chart</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tab-root-cloud')">Tag Cloud</button>
+      </div>
+
+      <div id="tab-root-chart" class="tab-panel active">
+        <div class="bar-chart">
+          <div class="bar-row"><span class="bar-label">Technical Failure</span><div class="bar-track"><div class="bar-fill red animated-bar" data-width="100" style="width:0%">54</div></div></div>
+          <div class="bar-row"><span class="bar-label">Capacity Exceeded</span><div class="bar-track"><div class="bar-fill amber animated-bar" data-width="75.9" style="width:0%">41</div></div></div>
+          <div class="bar-row"><span class="bar-label">Vendor Issue</span><div class="bar-track"><div class="bar-fill blue animated-bar" data-width="59.3" style="width:0%">32</div></div></div>
+          <div class="bar-row"><span class="bar-label">Human Error</span><div class="bar-track"><div class="bar-fill teal animated-bar" data-width="55.6" style="width:0%">30</div></div></div>
+          <div class="bar-row"><span class="bar-label">Network Issue</span><div class="bar-track"><div class="bar-fill green animated-bar" data-width="29.6" style="width:0%">16</div></div></div>
+          <div class="bar-row"><span class="bar-label">External Dependency</span><div class="bar-track"><div class="bar-fill amber animated-bar" data-width="25.9" style="width:0%">14</div></div></div>
+          <div class="bar-row"><span class="bar-label">Cyber Incident</span><div class="bar-track"><div class="bar-fill red animated-bar" data-width="24.1" style="width:0%">13</div></div></div>
+        </div>
+      </div>
+
+      <div id="tab-root-cloud" class="tab-panel">
+        <div class="word-cloud-container" id="wordCloudRoot">
+          <span class="wc-word" style="font-size:2.4rem;font-weight:800;color:var(--red);left:12%;top:28%;transform:rotate(-5deg);">Technical Failure</span>
+          <span class="wc-word" style="font-size:2.0rem;font-weight:800;color:var(--amber);left:52%;top:15%;transform:rotate(3deg);">Capacity Exceeded</span>
+          <span class="wc-word" style="font-size:1.5rem;font-weight:700;color:var(--primary);left:8%;top:62%;transform:rotate(-2deg);">Vendor Issue</span>
+          <span class="wc-word" style="font-size:1.45rem;font-weight:700;color:var(--teal);left:55%;top:55%;transform:rotate(4deg);">Human Error</span>
+          <span class="wc-word" style="font-size:1.1rem;font-weight:600;color:#6366f1;left:38%;top:78%;transform:rotate(-8deg);">Network Issue</span>
+          <span class="wc-word" style="font-size:1.0rem;font-weight:600;color:var(--text-dim);left:65%;top:78%;transform:rotate(2deg);">External Dependency</span>
+          <span class="wc-word" style="font-size:1.05rem;font-weight:600;color:var(--red);left:42%;top:42%;transform:rotate(-3deg);">Cyber Incident</span>
+          <span class="wc-word" style="font-size:0.88rem;font-weight:500;color:var(--text-muted);left:3%;top:10%;transform:rotate(6deg);">Software Bug</span>
+          <span class="wc-word" style="font-size:0.85rem;font-weight:500;color:var(--text-muted);left:78%;top:40%;transform:rotate(-6deg);">Configuration Error</span>
+          <span class="wc-word" style="font-size:0.82rem;font-weight:500;color:var(--amber);left:30%;top:5%;transform:rotate(4deg);">Database Overload</span>
+          <span class="wc-word" style="font-size:0.8rem;font-weight:500;color:var(--text-muted);left:75%;top:68%;transform:rotate(-4deg);">API Timeout</span>
+          <span class="wc-word" style="font-size:0.78rem;font-weight:500;color:var(--text-muted);left:2%;top:82%;transform:rotate(3deg);">DNS Failure</span>
+          <span class="wc-word" style="font-size:0.78rem;font-weight:500;color:var(--teal);left:82%;top:8%;transform:rotate(-7deg);">Certificate Expiry</span>
+          <span class="wc-word" style="font-size:0.76rem;font-weight:500;color:var(--text-muted);left:68%;top:92%;transform:rotate(5deg);">Load Balancer</span>
+          <span class="wc-word" style="font-size:0.76rem;font-weight:500;color:var(--primary);left:2%;top:46%;transform:rotate(90deg);">Failover Failure</span>
+          <span class="wc-word" style="font-size:0.75rem;font-weight:500;color:var(--text-muted);left:18%;top:90%;transform:rotate(-2deg);">Patch Deployment</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ VII. SETTLEMENT ═══════════════════════ -->
+<section id="settlement">
+  <div class="container">
+    <div class="fade-in">
+      <div class="section-label teal">Section VII</div>
+      <h2 class="section-title">Settlement Log Analysis</h2>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.05s">
+      <p class="body-text"><strong>D03</strong> contains 10,000 sampled settlement logs from 3.3 million. We examined these for evidence of processing performance differences by PSP size.</p>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.1s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:1.5rem 0 1rem;">Key Observations</h3>
+      <div class="alert warn">
+        <span class="alert-icon">!</span>
+        <div><strong>100% success rate:</strong> All 10,000 logs show 'Settled' with zero failures, retries, or errors &mdash; unrealistic for real-world data.</div>
+      </div>
+      <div class="alert info">
+        <span class="alert-icon">i</span>
+        <div><strong>Bimodal performance:</strong> <strong>63.3%</strong> 'Normal' (all Card Scheme), <strong>36.7%</strong> 'Delayed' (all STEP2). This perfect rail/performance correlation warrants scepticism.</div>
+      </div>
+      <div class="alert info">
+        <span class="alert-icon">i</span>
+        <div><strong>Processing time skew:</strong> Mean 2,767s but median just 2.04s &mdash; extreme right-skew from a small number of very delayed settlements.</div>
+      </div>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.15s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:2rem 0 1rem;">D03 &harr; D01 Linkage by PSP Size</h3>
+      <p class="body-text" style="margin-bottom:1rem;">We joined D03 to D01 via transaction_id to measure settlement performance by PSP size:</p>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>Settlement Linkage Code</span>
+          <span class="accordion-tag teal">Click to expand</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <span class="code-label">Python &mdash; Settlement Linkage</span>
+            <div class="code-block">txn_sender = {t[<span class="str">'transaction_id'</span>]: t[<span class="str">'sender_psp_id'</span>] <span class="kw">for</span> t <span class="kw">in</span> txns}
+
+matched = 0
+<span class="kw">for</span> log <span class="kw">in</span> settlement_logs:
+    <span class="kw">if</span> log[<span class="str">'transaction_id'</span>] <span class="kw">in</span> txn_sender:
+        matched += 1
+        size = psp_size_map.<span class="fn">get</span>(txn_sender[log[<span class="str">'transaction_id'</span>]])
+        size_proc_times[size].<span class="fn">append</span>(<span class="fn">float</span>(log[<span class="str">'processing_seconds'</span>]))
+
+<span class="comment"># Result: 233 matched (2.3% match rate)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>PSP Size</th><th>Linked Logs</th><th>Avg Processing Time (s)</th><th>Delayed Rate</th></tr></thead>
+          <tbody>
+            <tr><td class="text-cell highlight">Large</td><td>2*</td><td>3,238.9</td><td>50.0%</td></tr>
+            <tr><td class="text-cell">Medium</td><td>38</td><td>2.25</td><td>31.6%</td></tr>
+            <tr><td class="text-cell">Small</td><td>43</td><td>2.42</td><td>37.2%</td></tr>
+            <tr><td class="text-cell">Micro/Small</td><td>150</td><td>2.23</td><td>36.7%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="body-text">*Large PSP figure based on only 2 logs. Among the remaining tiers, the delayed settlement rate shows a modest gradient (<strong>31.6%</strong> for Medium vs <strong>36.7</strong>&ndash;<strong>37.2%</strong> for Small/Micro), directionally consistent with the resilience gap hypothesis, though the sample is too small for definitive conclusions.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ VIII. CROSS-DATASET ═══════════════════════ -->
+<section id="cross-dataset" class="alt">
+  <div class="container">
+    <div class="fade-in">
+      <div class="section-label blue">Section VIII</div>
+      <h2 class="section-title">Cross-Dataset Analysis</h2>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.05s">
+      <p class="body-text">The most direct test of the resilience gap would be to compare failure rates by PSP size specifically during outage windows. We matched <strong>D01</strong> timestamps against <strong>D05</strong> outage intervals:</p>
+
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>Outage Window Matching Code &amp; Results</span>
+          <span class="accordion-tag blue">Click to expand</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <span class="code-label">Python &mdash; Outage Window Matching</span>
+            <div class="code-block"><span class="kw">from</span> datetime <span class="kw">import</span> datetime
+
+outage_windows = [
+    (o[<span class="str">'start_timestamp'</span>], o[<span class="str">'end_timestamp'</span>], o[<span class="str">'severity'</span>])
+    <span class="kw">for</span> o <span class="kw">in</span> outages <span class="kw">if</span> o[<span class="str">'start_timestamp'</span>] <span class="kw">and</span> o[<span class="str">'end_timestamp'</span>]
+]
+
+<span class="kw">def</span> <span class="fn">in_outage</span>(ts):
+    <span class="kw">for</span> start, end, sev <span class="kw">in</span> outage_windows:
+        <span class="kw">if</span> start &lt;= ts &lt;= end:
+            <span class="kw">return</span> <span class="kw">True</span>, sev
+    <span class="kw">return</span> <span class="kw">False</span>, <span class="kw">None</span>
+
+<span class="comment"># Tag each transaction</span>
+<span class="kw">for</span> t <span class="kw">in</span> txns:
+    t[<span class="str">'timestamp'</span>] = datetime.<span class="fn">strptime</span>(t[<span class="str">'timestamp'</span>], <span class="str">'%Y-%m-%d %H:%M:%S'</span>)
+    is_out, sev = <span class="fn">in_outage</span>(t[<span class="str">'timestamp'</span>])
+    <span class="comment"># ... classify as outage or normal</span></div>
+
+            <p class="body-text">Only <strong>359</strong> transactions (<strong>0.30%</strong>) fell within active outage windows. This low overlap is expected: outages cover limited time spans and D01 is a <strong>2.4%</strong> sample.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.1s">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-value blue">359</div><div class="kpi-label">Transactions During Outages</div><div class="kpi-change warn">0.30% of total</div></div>
+        <div class="kpi"><div class="kpi-value red">1.39%</div><div class="kpi-label">Failure Rate During Outages</div><div class="kpi-change down">5/359 txns</div></div>
+        <div class="kpi"><div class="kpi-value green">1.98%</div><div class="kpi-label">Normal Failure Rate</div><div class="kpi-change up">2,371/119,641 txns</div></div>
+      </div>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.15s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:1.5rem 0 1rem;">During Outage vs Normal &mdash; by PSP Size</h3>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>PSP Size</th><th>Outage Failures</th><th>Outage Total</th><th>Outage Fail Rate</th><th>Normal Fail Rate</th></tr></thead>
+          <tbody>
+            <tr><td class="text-cell highlight">Large</td><td>1</td><td>11</td><td class="red-text">9.09%</td><td>2.12%</td></tr>
+            <tr><td class="text-cell">Medium</td><td>2</td><td>64</td><td class="amber-text">3.12%</td><td>1.84%</td></tr>
+            <tr><td class="text-cell">Small</td><td>1</td><td>63</td><td>1.59%</td><td>2.01%</td></tr>
+            <tr><td class="text-cell">Micro/Small</td><td>1</td><td>221</td><td class="green-text">0.45%</td><td>2.01%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.2s">
+      <div class="alert danger" style="border-width:2px;">
+        <span class="alert-icon">!</span>
+        <div>
+          <strong>Honest assessment:</strong> These samples are too small for any meaningful conclusion. The Large PSP '9.09%' is 1 failure from 11 transactions. We include this analysis for completeness and transparency, but we do not draw conclusions from it. A full-population analysis (~<strong>15,000+</strong> outage-period transactions) would be needed for robust comparison. This is itself a recommendation for the Central Bank&rsquo;s data strategy.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ IX. ACCESS CHANNELS ═══════════════════════ -->
+<section id="channels">
+  <div class="container">
+    <div class="fade-in">
+      <div class="section-label teal">Section IX</div>
+      <h2 class="section-title">Access Channel Infrastructure</h2>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.05s">
+      <p class="body-text">If the resilience gap is <strong>structural, not transactional</strong>, it should be visible in infrastructure. <strong>D07</strong> provides exactly this lens.</p>
+
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>Channel Infrastructure Code &amp; Analysis</span>
+          <span class="accordion-tag teal">Click to expand</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <span class="code-label">Python &mdash; Channel Infrastructure</span>
+            <div class="code-block">psp_channels = <span class="fn">defaultdict</span>(list)
+<span class="kw">for</span> c <span class="kw">in</span> channels:
+    psp_channels[c[<span class="str">'psp_id'</span>]].<span class="fn">append</span>(c)
+
+<span class="kw">for</span> size <span class="kw">in</span> [<span class="str">'Large'</span>, <span class="str">'Medium'</span>, <span class="str">'Small'</span>, <span class="str">'Micro/Small'</span>]:
+    counts = [<span class="fn">len</span>(psp_channels[pid]) <span class="kw">for</span> pid <span class="kw">in</span> psp_ids_by_size[size]]
+    <span class="fn">print</span>(<span class="str">f"  {size}: avg={mean(counts):.1f}, diversity={mean(type_counts):.2f}"</span>)
+
+<span class="comment"># Large: 346.1 channels, 3.33 types | Micro/Small: 9.4 channels, 0.71 types</span></div>
+
+            <p class="body-text">This is arguably the strongest evidence for the resilience gap. Large PSPs operate across 3+ channel types (branches, ATMs, POS, digital), providing natural failover. If one channel goes down during an outage, customers can use another. Micro/Small PSPs effectively operate through a <strong>single channel type</strong> &mdash; meaning any disruption leaves customers with <strong>no alternative</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.1s">
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>PSP Size</th><th>Avg Channels</th><th>Avg Channel Types</th><th>Active Rate</th></tr></thead>
+          <tbody>
+            <tr><td class="text-cell highlight">Large</td><td class="highlight">346.1</td><td>3.33</td><td>95.4%</td></tr>
+            <tr><td class="text-cell">Medium</td><td>203.7</td><td>0.96</td><td>97.2%</td></tr>
+            <tr><td class="text-cell">Small</td><td>47.7</td><td>0.80</td><td>97.4%</td></tr>
+            <tr><td class="text-cell amber-text">Micro/Small</td><td class="red-text">9.4</td><td>0.71</td><td>96.0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.15s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:2rem 0 1rem;">Channel Diversity vs Instant Readiness (Bubble Chart)</h3>
+      <div class="bubble-chart-container">
+        <svg viewBox="0 0 600 350" style="width:100%;height:350px;" id="bubbleChart"></svg>
+        <div class="donut-legend" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;">
+          <span class="legend-item"><span class="legend-dot" style="background:var(--primary);"></span> Large (15 PSPs)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--teal);"></span> Medium (110 PSPs)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--amber);"></span> Small (148 PSPs)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--red);"></span> Micro/Small (425 PSPs)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.2s">
+      <p class="body-text">Micro/Small PSPs are also disproportionately urban (<strong>46.9%</strong> vs ~32% for Large) and under-represented rurally (21.7% vs ~29%), meaning their outages have different geographic impacts.</p>
+
+      <h3 style="font-size:1.05rem;font-weight:700;margin:2rem 0 1rem;">Infrastructure Gap Summary</h3>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Metric</th><th>Large</th><th>Micro/Small</th><th>Gap</th></tr></thead>
+          <tbody>
+            <tr><td class="text-cell">Avg Channels</td><td>346.1</td><td>9.4</td><td class="red-text">37x</td></tr>
+            <tr><td class="text-cell">Channel Diversity</td><td>3.33</td><td>0.71</td><td class="red-text">4.7x</td></tr>
+            <tr><td class="text-cell">Service Breadth</td><td>6.9</td><td>3.8</td><td class="amber-text">1.8x</td></tr>
+            <tr><td class="text-cell">Instant Readiness</td><td>86.7%</td><td>60.9%</td><td class="amber-text">1.4x</td></tr>
+            <tr><td class="text-cell">Composite Resilience</td><td>76/100</td><td>45/100</td><td class="red-text">1.7x</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ X. CONSUMER IMPACT ═══════════════════════ -->
+<section id="consumer-impact" class="alt">
+  <div class="container">
+    <div class="fade-in">
+      <div class="section-label green">Section X</div>
+      <h2 class="section-title">Consumer Impact Analysis</h2>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.05s">
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>Consumer Impact Commentary</span>
+          <span class="accordion-tag green">Click to expand</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p class="body-text"><strong>60.1%</strong> of sampled customers use Micro/Small PSPs as their primary provider. 878 vulnerable customers rely on Micro/Small PSPs vs just 43 on Large &mdash; a <strong>20:1</strong> ratio. These customers have fewer failover options (due to the <strong>channel diversity gap</strong> in Section IX), making them <strong>doubly exposed</strong>: they are on less resilient providers and have fewer alternatives when things go wrong.</p>
+            <p class="body-text">Digital adoption scores are similar across PSP sizes (avg 46&ndash;47), indicating customer sophistication is not a differentiating factor. The vulnerability is in the provider, not the customer.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.1s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:1.5rem 0 1rem;">Customer Distribution by PSP Size</h3>
+      <div class="donut-container">
+        <svg class="donut-svg" viewBox="0 0 200 200" id="customerDonut"></svg>
+        <div class="donut-legend">
+          <div class="legend-item"><span class="legend-dot" style="background:var(--red);"></span> Micro/Small <span class="legend-val">60.1%</span></div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--amber);"></span> Small <span class="legend-val">20.2%</span></div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--teal);"></span> Medium <span class="legend-val">16.3%</span></div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--primary);"></span> Large <span class="legend-val">3.4%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.15s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:2rem 0 1rem;">Vulnerable Customers by PSP Size</h3>
+      <div class="bar-chart">
+        <div class="bar-row"><span class="bar-label">Large (12.8%)</span><div class="bar-track"><div class="bar-fill blue animated-bar" data-width="12.8" style="width:0%">43</div></div><span class="bar-val-outside">43 customers</span></div>
+        <div class="bar-row"><span class="bar-label">Medium (16.3%)</span><div class="bar-track"><div class="bar-fill teal animated-bar" data-width="30.2" style="width:0%">265</div></div><span class="bar-val-outside">265 customers</span></div>
+        <div class="bar-row"><span class="bar-label">Small (13.8%)</span><div class="bar-track"><div class="bar-fill amber animated-bar" data-width="31.8" style="width:0%">279</div></div><span class="bar-val-outside">279 customers</span></div>
+        <div class="bar-row"><span class="bar-label">Micro/Small (14.6%)</span><div class="bar-track"><div class="bar-fill red animated-bar" data-width="100" style="width:0%">878</div></div><span class="bar-val-outside">878 customers</span></div>
+      </div>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.2s">
+      <div class="stat-compare">
+        <div class="stat-box">
+          <div class="stat-label">Vulnerable on Micro/Small</div>
+          <div class="stat-val" style="color:var(--red);">878</div>
+        </div>
+        <div class="stat-vs">vs</div>
+        <div class="stat-box">
+          <div class="stat-label">Vulnerable on Large</div>
+          <div class="stat-val" style="color:var(--primary);">43</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ XI. STATISTICS ═══════════════════════ -->
+<section id="statistics">
+  <div class="container">
+    <div class="fade-in">
+      <div class="section-label blue">Section XI</div>
+      <h2 class="section-title">Statistical Significance Testing</h2>
+      <p class="section-subtitle">To move beyond descriptive comparison, we applied chi-square tests of independence.</p>
+    </div>
+
+    <!-- 11.1 Failure Rate Test -->
+    <div class="fade-in" style="transition-delay:0.1s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:0 0 1rem;">11.1 Failure Rate vs PSP Size</h3>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>Chi-Square Test Code &amp; Results</span>
+          <span class="accordion-tag blue">Click to expand</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <span class="code-label">Python &mdash; Chi-Square Test</span>
+            <div class="code-block"><span class="kw">from</span> scipy.stats <span class="kw">import</span> chi2_contingency
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+contingency = []
+<span class="kw">for</span> s <span class="kw">in</span> [<span class="str">'Large'</span>, <span class="str">'Medium'</span>, <span class="str">'Small'</span>, <span class="str">'Micro/Small'</span>]:
+    group = [t <span class="kw">for</span> t <span class="kw">in</span> txns <span class="kw">if</span> psp_size_map.<span class="fn">get</span>(t[<span class="str">'sender_psp_id'</span>]) == s]
+    failed = <span class="fn">sum</span>(1 <span class="kw">for</span> t <span class="kw">in</span> group <span class="kw">if</span> t[<span class="str">'status'</span>] == <span class="str">'Failed'</span>)
+    contingency.<span class="fn">append</span>([failed, <span class="fn">len</span>(group) - failed])
+
+chi2, p_value, dof, expected = <span class="fn">chi2_contingency</span>(np.<span class="fn">array</span>(contingency))
+<span class="comment"># Result: chi2 = 2.598, p = 0.458, NOT significant</span></div>
+
+            <p class="body-text"><strong>Result:</strong> <strong>&chi;&sup2; = 2.598</strong>, <strong>p = 0.458</strong>. Failure rate differences are <strong>NOT statistically significant</strong>. We cannot reject the null hypothesis that failure rates are equal across sizes.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="card red-top" style="border-width:2px;">
+          <div class="card-title">Test 1: Failure Rate vs PSP Size</div>
+          <div style="margin:1rem 0;">
+            <div class="card-stat" style="color:var(--red);">p = 0.458</div>
+          </div>
+          <div class="data-table-wrap" style="margin:1rem 0;">
+            <table class="data-table" style="font-size:0.82rem;">
+              <tbody>
+                <tr><td class="text-cell">Statistic</td><td>2.598</td></tr>
+                <tr><td class="text-cell">Degrees of Freedom</td><td>3</td></tr>
+                <tr><td class="text-cell">p-value</td><td class="red-text">0.458</td></tr>
+                <tr><td class="text-cell">Result</td><td class="red-text">NOT Significant</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card green-top" style="border-width:2px;">
+          <div class="card-title">Test 2: Instant Readiness vs PSP Size</div>
+          <div style="margin:1rem 0;">
+            <div class="card-stat" style="color:var(--green);">p &lt; 0.001</div>
+          </div>
+          <div class="data-table-wrap" style="margin:1rem 0;">
+            <table class="data-table" style="font-size:0.82rem;">
+              <tbody>
+                <tr><td class="text-cell">Statistic</td><td>22.47</td></tr>
+                <tr><td class="text-cell">Degrees of Freedom</td><td>3</td></tr>
+                <tr><td class="text-cell">p-value</td><td class="green-text">&lt;0.001</td></tr>
+                <tr><td class="text-cell">Result</td><td class="green-text">HIGHLY Significant</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 11.2 -->
+    <div class="fade-in" style="transition-delay:0.15s">
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>11.2 Instant Readiness Test &amp; Interpretation</span>
+          <span class="accordion-tag blue">Click to expand</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p class="body-text"><strong>11.2</strong> Result: <strong>&chi;&sup2; = 22.47</strong>, <strong>p &lt; 0.001</strong>. Instant readiness differences ARE <strong>highly significant</strong>.</p>
+            <p class="body-text">This contrast is the statistical backbone of our thesis: failure rates are <strong>indistinguishable</strong> (<strong>p = 0.458</strong>), but instant readiness is sharply different (<strong>p &lt; 0.001</strong>). <strong>The Resilience Gap</strong> is about preparedness and infrastructure, not routine performance.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ XII. RESILIENCE SCORE ═══════════════════════ -->
+<section id="resilience-score" class="alt">
+  <div class="container">
+    <div class="fade-in">
+      <div class="section-label green">Section XII</div>
+      <h2 class="section-title">Composite Resilience Score</h2>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.05s">
+      <p class="body-text">To synthesise our findings into a single supervisory metric, we constructed a weighted composite resilience score combining four normalised indicators:</p>
+      <ul style="font-size:0.9rem;color:var(--text-dim);line-height:1.8;margin-left:1.5rem;margin-bottom:1.5rem;">
+        <li><strong style="color:var(--text);">Instant Payment Readiness (30%)</strong> &mdash; infrastructure modernity</li>
+        <li><strong style="color:var(--text);">Channel Diversity (30%)</strong> &mdash; operational redundancy</li>
+        <li><strong style="color:var(--text);">Service Breadth (20%)</strong> &mdash; organisational capacity</li>
+        <li><strong style="color:var(--text);">Failure Rate, inverted (20%)</strong> &mdash; operational performance</li>
+      </ul>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.1s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:0 0 1rem;">Score Weights</h3>
+      <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);">
+        <div class="kpi"><div class="kpi-value blue">30%</div><div class="kpi-label">Instant Readiness</div></div>
+        <div class="kpi"><div class="kpi-value teal">30%</div><div class="kpi-label">Channel Diversity</div></div>
+        <div class="kpi"><div class="kpi-value amber">20%</div><div class="kpi-label">Service Breadth</div></div>
+        <div class="kpi"><div class="kpi-value green">20%</div><div class="kpi-label">Failure Rate (Inv)</div></div>
+      </div>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.15s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:2rem 0 1rem;">Interactive Heatmap</h3>
+      <div class="data-table-wrap">
+        <table class="heatmap-table">
+          <thead><tr><th>PSP Size</th><th>Instant Readiness</th><th>Channel Diversity</th><th>Service Breadth</th><th>Failure Rate Inv</th><th>TOTAL</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="text-cell">Large</td>
+              <td class="hm-high">86.7</td>
+              <td class="hm-high">100.0</td>
+              <td class="hm-high">100.0</td>
+              <td class="hm-low">0.0</td>
+              <td class="hm-score-high">76/100</td>
+            </tr>
+            <tr>
+              <td class="text-cell">Medium</td>
+              <td class="hm-high">80.0</td>
+              <td class="hm-low">28.8</td>
+              <td class="hm-mid">72.5</td>
+              <td class="hm-high">100.0</td>
+              <td class="hm-score-mid">67/100</td>
+            </tr>
+            <tr>
+              <td class="text-cell">Small</td>
+              <td class="hm-mid">75.0</td>
+              <td class="hm-low">24.0</td>
+              <td class="hm-mid">71.0</td>
+              <td class="hm-mid">46.7</td>
+              <td class="hm-score-mid">53/100</td>
+            </tr>
+            <tr>
+              <td class="text-cell">Micro/Small</td>
+              <td class="hm-mid">60.9</td>
+              <td class="hm-low">21.3</td>
+              <td class="hm-mid">55.1</td>
+              <td class="hm-mid">46.7</td>
+              <td class="hm-score-low">45/100</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>Score Interpretation &amp; Sensitivity Testing</span>
+          <span class="accordion-tag green">Click to expand</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p class="body-text">The score drops <strong>41%</strong> from Large (<strong>76/100</strong>) to Micro/Small (<strong>45/100</strong>). <strong>Channel diversity</strong> is the dominant driver &mdash; Large PSPs score 100 vs 21.3 for Micro/Small. Interestingly, Large PSPs score 0 on the failure rate component (they have the highest rate at <strong>2.14%</strong>), illustrating that day-to-day performance is not where the gap lies. We acknowledge that the 30/30/20/20 weighting involves a degree of analytical judgement; however, sensitivity testing with equal weights (25/25/25/25) preserves the same tier ranking and directional conclusions. The <strong>41%</strong> drop from Large to Micro/Small remains robust across reasonable weight variations &mdash; it is the underlying disparity in <strong>channel diversity</strong> and instant readiness, not the specific calibration, that drives the gap.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.2s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:2rem 0 1rem;">Score Component Breakdown</h3>
+      <div class="stacked-bar-container">
+        <div class="stacked-row">
+          <div class="stacked-label">Large (76)</div>
+          <div class="stacked-track">
+            <div class="stacked-seg" style="flex:26;background:var(--primary);" title="Instant Readiness: 26.0">26.0</div>
+            <div class="stacked-seg" style="flex:30;background:var(--teal);" title="Channel Diversity: 30.0">30.0</div>
+            <div class="stacked-seg" style="flex:20;background:var(--amber);" title="Service Breadth: 20.0">20.0</div>
+            <div class="stacked-seg" style="flex:0.1;background:var(--green);" title="Failure Rate Inv: 0.0"></div>
+          </div>
+        </div>
+        <div class="stacked-row">
+          <div class="stacked-label">Medium (67)</div>
+          <div class="stacked-track">
+            <div class="stacked-seg" style="flex:24;background:var(--primary);" title="Instant Readiness: 24.0">24.0</div>
+            <div class="stacked-seg" style="flex:8.6;background:var(--teal);" title="Channel Diversity: 8.6">8.6</div>
+            <div class="stacked-seg" style="flex:14.5;background:var(--amber);" title="Service Breadth: 14.5">14.5</div>
+            <div class="stacked-seg" style="flex:20;background:var(--green);" title="Failure Rate Inv: 20.0">20.0</div>
+          </div>
+        </div>
+        <div class="stacked-row">
+          <div class="stacked-label">Small (53)</div>
+          <div class="stacked-track">
+            <div class="stacked-seg" style="flex:22.5;background:var(--primary);" title="Instant Readiness: 22.5">22.5</div>
+            <div class="stacked-seg" style="flex:7.2;background:var(--teal);" title="Channel Diversity: 7.2">7.2</div>
+            <div class="stacked-seg" style="flex:14.2;background:var(--amber);" title="Service Breadth: 14.2">14.2</div>
+            <div class="stacked-seg" style="flex:9.3;background:var(--green);" title="Failure Rate Inv: 9.3">9.3</div>
+          </div>
+        </div>
+        <div class="stacked-row">
+          <div class="stacked-label">Micro (45)</div>
+          <div class="stacked-track">
+            <div class="stacked-seg" style="flex:18.3;background:var(--primary);" title="Instant Readiness: 18.3">18.3</div>
+            <div class="stacked-seg" style="flex:6.4;background:var(--teal);" title="Channel Diversity: 6.4">6.4</div>
+            <div class="stacked-seg" style="flex:11;background:var(--amber);" title="Service Breadth: 11.0">11.0</div>
+            <div class="stacked-seg" style="flex:9.3;background:var(--green);" title="Failure Rate Inv: 9.3">9.3</div>
+          </div>
+        </div>
+      </div>
+      <div class="donut-legend" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;">
+        <span class="legend-item"><span class="legend-dot" style="background:var(--primary);"></span> Instant Readiness (30%)</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--teal);"></span> Channel Diversity (30%)</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--amber);"></span> Service Breadth (20%)</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--green);"></span> Failure Rate Inv (20%)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ XIII. OUTAGE TRENDS ═══════════════════════ -->
+<section id="outage-trends">
+  <div class="container">
+    <div class="fade-in">
+      <div class="section-label red">Section XIII</div>
+      <h2 class="section-title">Outage Trend Analysis</h2>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.05s">
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>Outage Trend Commentary</span>
+          <span class="accordion-tag red">Click to expand</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p class="body-text">While total events were stable (101 vs 99), H2 2024 saw a sharp escalation:</p>
+            <ul style="font-size:0.9rem;color:var(--text-dim);line-height:1.8;margin-left:1.5rem;margin-bottom:1.5rem;">
+              <li>Critical/High events <strong>rose 55%</strong> (22 &rarr; 34)</li>
+              <li>Transaction impact <strong>nearly tripled</strong> (7.6M &rarr; 22.4M)</li>
+              <li>September alone: 10.3M impacted transactions (a severe STEP2 event)</li>
+              <li>December: highest Critical/High month (8 events)</li>
+            </ul>
+            <p class="body-text">This trend makes <strong>The Resilience Gap</strong> increasingly urgent. If outages are becoming more severe, PSPs with less infrastructure face growing risk. The payments ecosystem is not becoming more stable &mdash; making proactive resilience investment critical.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.1s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:1.5rem 0 1rem;">H1 vs H2 2024 Comparison</h3>
+      <div class="card-grid three">
+        <div class="card blue-top">
+          <div class="card-text" style="font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;font-weight:600;letter-spacing:0.05em;">Total Events</div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin:0.5rem 0;">
+            <div>
+              <div style="font-size:0.72rem;color:var(--text-muted);">H1</div>
+              <div class="card-stat" style="font-size:1.6rem;color:var(--primary);">101</div>
+            </div>
+            <div style="font-size:1.2rem;color:var(--text-muted);">&#8594;</div>
+            <div>
+              <div style="font-size:0.72rem;color:var(--text-muted);">H2</div>
+              <div class="card-stat" style="font-size:1.6rem;color:var(--primary);">99</div>
+            </div>
+          </div>
+          <div class="card-text">Event counts nearly identical &mdash; the story is in severity, not frequency.</div>
+        </div>
+
+        <div class="card red-top">
+          <div class="card-text" style="font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;font-weight:600;letter-spacing:0.05em;">Critical/High Events</div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin:0.5rem 0;">
+            <div>
+              <div style="font-size:0.72rem;color:var(--text-muted);">H1</div>
+              <div class="card-stat" style="font-size:1.6rem;color:var(--amber);">22</div>
+            </div>
+            <div style="font-size:1.2rem;color:var(--red);">+55%</div>
+            <div>
+              <div style="font-size:0.72rem;color:var(--text-muted);">H2</div>
+              <div class="card-stat" style="font-size:1.6rem;color:var(--red);">34</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card amber-top">
+          <div class="card-text" style="font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;font-weight:600;letter-spacing:0.05em;">Transactions Impacted</div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin:0.5rem 0;">
+            <div>
+              <div style="font-size:0.72rem;color:var(--text-muted);">H1</div>
+              <div class="card-stat" style="font-size:1.6rem;color:var(--teal);">7.6M</div>
+            </div>
+            <div style="font-size:1.2rem;color:var(--red);">+195%</div>
+            <div>
+              <div style="font-size:0.72rem;color:var(--text-muted);">H2</div>
+              <div class="card-stat" style="font-size:1.6rem;color:var(--red);">22.4M</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.15s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:2rem 0 1rem;">Monthly Outage Breakdown</h3>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'tab-monthly-events')">Events by Severity</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tab-monthly-impact')">Transaction Impact</button>
+      </div>
+
+      <div id="tab-monthly-events" class="tab-panel active">
+        <div class="vbar-chart" id="monthlyEventsChart" style="height:250px;"></div>
+        <div class="donut-legend" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;">
+          <span class="legend-item"><span class="legend-dot" style="background:var(--red);"></span> Critical</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--amber);"></span> High</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--primary);"></span> Medium</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--teal);"></span> Low</span>
+        </div>
+      </div>
+
+      <div id="tab-monthly-impact" class="tab-panel">
+        <div class="bar-chart">
+          <div class="bar-row"><span class="bar-label">Jan</span><div class="bar-track"><div class="bar-fill blue animated-bar" data-width="14.6" style="width:0%">1.5M</div></div></div>
+          <div class="bar-row"><span class="bar-label">Feb</span><div class="bar-track"><div class="bar-fill blue animated-bar" data-width="9.7" style="width:0%">1.0M</div></div></div>
+          <div class="bar-row"><span class="bar-label">Mar</span><div class="bar-track"><div class="bar-fill blue animated-bar" data-width="12.6" style="width:0%">1.3M</div></div></div>
+          <div class="bar-row"><span class="bar-label">Apr</span><div class="bar-track"><div class="bar-fill teal animated-bar" data-width="8.7" style="width:0%">0.9M</div></div></div>
+          <div class="bar-row"><span class="bar-label">May</span><div class="bar-track"><div class="bar-fill teal animated-bar" data-width="14.6" style="width:0%">1.5M</div></div></div>
+          <div class="bar-row"><span class="bar-label">Jun</span><div class="bar-track"><div class="bar-fill teal animated-bar" data-width="13.6" style="width:0%">1.4M</div></div></div>
+          <div class="bar-row"><span class="bar-label">Jul</span><div class="bar-track"><div class="bar-fill amber animated-bar" data-width="19.4" style="width:0%">2.0M</div></div></div>
+          <div class="bar-row"><span class="bar-label">Aug</span><div class="bar-track"><div class="bar-fill amber animated-bar" data-width="29.1" style="width:0%">3.0M</div></div></div>
+          <div class="bar-row"><span class="bar-label">Sep</span><div class="bar-track"><div class="bar-fill red animated-bar" data-width="100" style="width:0%">10.3M</div></div></div>
+          <div class="bar-row"><span class="bar-label">Oct</span><div class="bar-track"><div class="bar-fill amber animated-bar" data-width="24.3" style="width:0%">2.5M</div></div></div>
+          <div class="bar-row"><span class="bar-label">Nov</span><div class="bar-track"><div class="bar-fill amber animated-bar" data-width="19.4" style="width:0%">2.0M</div></div></div>
+          <div class="bar-row"><span class="bar-label">Dec</span><div class="bar-track"><div class="bar-fill red animated-bar" data-width="44.7" style="width:0%">4.6M</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ XIV. IRELAND ═══════════════════════ -->
+<section id="ireland" class="alt">
+  <div class="container">
+    <div class="fade-in">
+      <div class="section-label green">Section XIV</div>
+      <h2 class="section-title">Ireland-Specific Analysis</h2>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.05s">
+      <p class="body-text">Since this report advises the Central Bank of Ireland, we repeated core analyses filtered to Irish PSPs only (296 of <strong>698 PSPs</strong>).</p>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>Ireland-Specific Insights &amp; Credit Union Analysis</span>
+          <span class="accordion-tag green">Click to expand</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p class="body-text"><strong>Ireland-specific insight:</strong> The instant readiness gap is wider for Irish PSPs (<strong>80.0%</strong> vs <strong>56.4%</strong> = <strong>23.6pp</strong> gap). Irish Micro/Small PSPs show a marginally higher failure rate (<strong>2.02%</strong>) than Large (<strong>1.85%</strong>). Ireland&rsquo;s Micro/Small tier includes 33% Credit Unions &mdash; a uniquely Irish structural feature. These Credit Unions serve as the primary financial institution for many local and rural communities across Ireland, often acting as the sole point of access for vulnerable and financially underserved populations. Their concentration within the Micro/Small tier means that the resilience gap documented in this report has a direct and disproportionate bearing on community-level financial inclusion.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.1s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:1.5rem 0 1rem;">Ireland vs All PSPs Comparison</h3>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Metric</th><th>IE Large</th><th>IE Micro/Small</th><th>All Large</th><th>All Micro/Small</th></tr></thead>
+          <tbody>
+            <tr><td class="text-cell">Instant Readiness</td><td class="green-text">80.0%</td><td class="red-text">56.4%</td><td>86.7%</td><td>60.9%</td></tr>
+            <tr><td class="text-cell">Failure Rate</td><td>1.85%</td><td>2.02%</td><td>2.14%</td><td>2.00%</td></tr>
+            <tr><td class="text-cell">Avg Services</td><td>6.8</td><td>3.8</td><td>6.9</td><td>3.8</td></tr>
+            <tr><td class="text-cell">Vulnerable Customers</td><td>12.8%</td><td>14.6%</td><td>12.8%</td><td>14.6%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.15s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:2rem 0 1rem;">Ireland's Worst-Performing PSPs</h3>
+      <p class="body-text">6 of the top 10 are Micro/Small, 3 are Small, 1 is Medium, and zero are Large. The <strong>tail risk</strong> concentration holds within the Irish market specifically.</p>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>#</th><th>PSP ID</th><th>Size</th><th>Type</th><th>Failure Rate</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>IE_CRED_0118</td><td class="red-text">Micro/Small</td><td class="text-cell">Credit Union</td><td class="red-text">4.84%</td></tr>
+            <tr><td>2</td><td>IE_EMI__0122</td><td class="red-text">Micro/Small</td><td class="text-cell">EMI/Fintech</td><td class="red-text">4.79%</td></tr>
+            <tr><td>3</td><td>IE_PI_0280</td><td class="red-text">Micro/Small</td><td class="text-cell">PI</td><td class="red-text">4.42%</td></tr>
+            <tr><td>4</td><td>IE_COMM_0048</td><td class="amber-text">Small</td><td class="text-cell">Commercial Bank</td><td class="amber-text">4.37%</td></tr>
+            <tr><td>5</td><td>IE_COMM_0054</td><td class="amber-text">Small</td><td class="text-cell">Commercial Bank</td><td class="amber-text">4.30%</td></tr>
+            <tr><td>6</td><td>IE_PI_0270</td><td class="red-text">Micro/Small</td><td class="text-cell">PI</td><td class="red-text">3.98%</td></tr>
+            <tr><td>7</td><td>IE_EMI__0187</td><td class="red-text">Micro/Small</td><td class="text-cell">EMI/Fintech</td><td class="red-text">3.94%</td></tr>
+            <tr><td>8</td><td>IE_PI_0234</td><td>Medium</td><td class="text-cell">PI</td><td>3.78%</td></tr>
+            <tr><td>9</td><td>IE_BUIL_0290</td><td class="red-text">Micro/Small</td><td class="text-cell">Building Soc</td><td class="red-text">3.78%</td></tr>
+            <tr><td>10</td><td>IE_COMM_0038</td><td class="amber-text">Small</td><td class="text-cell">Commercial Bank</td><td class="amber-text">3.76%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ XV. KEY FINDINGS ═══════════════════════ -->
+<section id="findings">
+  <div class="container">
+    <div class="fade-in">
+      <div class="section-label blue">Section XV</div>
+      <h2 class="section-title">Key Findings &amp; Supervisory Implications</h2>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.1s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:0 0 1rem;">Central Findings</h3>
+
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>Finding 1: The Gap Is Structural</span>
+          <span class="accordion-tag blue">Key Finding</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <strong>The Resilience Gap</strong> is <strong>structural, not transactional</strong>. Average failure rates are <strong>statistically indistinguishable</strong> across PSP sizes (<strong>~2%</strong>, chi-square <strong>p = 0.458</strong>). The gap manifests in infrastructure: Micro/Small PSPs have <strong>37x</strong> fewer channels, <strong>4.7x</strong> less channel diversity, and offer <strong>1.8x</strong> fewer services than Large PSPs.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>Finding 2: Tail Risk, Not Averages</span>
+          <span class="accordion-tag red">Risk Alert</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            Chi-square testing confirms average failure rates are statistically equal (<strong>p = 0.458</strong>). However, <strong>13/15</strong> worst-performing PSPs are Micro/Small. The resilience gap is about variance, not averages.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>Finding 3: Outages Getting Worse</span>
+          <span class="accordion-tag amber">Trend Alert</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            H2 2024: <strong>+55%</strong> Critical/High events, <strong>+195%</strong> transaction impact. The system is not stabilising.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>Finding 4: Consumer Exposure Concentrated</span>
+          <span class="accordion-tag red">Consumer Risk</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <strong>60%</strong> of customers and a <strong>20:1</strong> ratio of vulnerable customers sit with Micro/Small PSPs. Any resilience failure hits the most exposed populations hardest.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.15s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:2.5rem 0 1rem;">Supervisory Recommendations</h3>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>1. Proportionate Resilience Standards</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">Proportionate resilience standards: Require failover capabilities and business continuity testing for PSPs above a transaction threshold. The <strong>37x</strong> channel gap and <strong>4.7x</strong> diversity gap cannot be left to market forces alone.</div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>2. Enhanced Monitoring of the Tail</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">Enhanced monitoring of the tail: The <strong>13</strong> Micro/Small PSPs with failure rates &gt;4% should be subject to closer supervisory scrutiny. <strong>Single channel type</strong> operators deserve particular attention.</div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>3. Instant Payment Readiness Push</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">Instant payment readiness push: <strong>43.6%</strong> of Irish Micro/Small PSPs are not instant-ready. Targeted incentives align with <strong>PSD3/PSR</strong> and would improve systemic resilience.</div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>4. Improved Data Collection and PSP-Level Outage Attribution</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">Improved data collection and PSP-level outage attribution: PSP-level outage reporting (not just system-level), recovery time metrics, and full-population transaction data would enable the direct outage-impact analysis that Section VIII could not achieve. The EU Digital Operational Resilience Act (<strong>DORA</strong>), which entered into force in January 2025, provides a direct regulatory lever: its mandatory ICT incident reporting requirements under <strong>Articles 17&ndash;23</strong> could be leveraged by the Central Bank to enforce PSP-level outage attribution, standardise severity classification, and close the data gap that currently prevents granular resilience measurement.</div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>5. Vulnerable Customer Protections</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">Vulnerable customer protections: With ~<strong>87,800+</strong> vulnerable customers estimated on Micro/Small PSPs, alternative payment access during outages and priority notification systems should be mandated.</div>
+        </div>
+      </div>
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>6. Targeted SupTech and Digital Resilience Support for Credit Unions</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">Targeted SupTech and digital resilience support for Credit Unions: Given that Credit Unions constitute 33% of Irish Micro/Small PSPs and serve as critical financial infrastructure for local and vulnerable communities, the Central Bank should develop a dedicated digital resilience framework for the Credit Union sector. This could include SupTech-enabled resilience monitoring tools, shared technology infrastructure initiatives, and ring-fenced support programmes to accelerate instant payment readiness and channel diversification &mdash; ensuring that the institutions most embedded in community financial life are not left behind as the ecosystem modernises.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ XVI. LIMITATIONS ═══════════════════════ -->
+<section id="limitations" class="alt">
+  <div class="container">
+    <div class="fade-in">
+      <div class="section-label amber">Section XVI</div>
+      <h2 class="section-title">Data Limitations &amp; Recommendations for Data Collection</h2>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.05s">
+      <p class="body-text">Transparent acknowledgement of data limitations is essential for a supervisory audience. The following issues shaped and constrained our analysis:</p>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.1s">
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>1. Sampling Caps (D01)</span>
+          <span class="accordion-tag amber">Material</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">Sampling caps (<strong>D01</strong>): At <strong>2.4%</strong> of the full population, the D01 sample is adequate for broad patterns but insufficient for rare-event analysis. Only <strong>359</strong> transactions fell within outage windows &mdash; far too few for PSP-level comparison. We recommend the Central Bank retain full-population data for resilience analysis.</div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>2. Settlement Log Anomalies (D03)</span>
+          <span class="accordion-tag red">Critical</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">Settlement log anomalies (<strong>D03</strong>): 100% settlement success, zero retries, zero errors, and a perfect rail/performance correlation suggest data generation simplifications rather than real operational patterns. The 2.3% D03&harr;D01 match rate further limits cross-dataset conclusions. Future iterations should ensure settlement logs include realistic failure distributions.</div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>3. Missing PSP-Level Attribution (D05)</span>
+          <span class="accordion-tag red">Critical</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">Missing PSP-level attribution (<strong>D05</strong>): Outages record the affected system but not the affected PSPs. This is the single most impactful gap for resilience analysis. If the Central Bank required PSP-level outage reporting, the direct question &lsquo;do smaller PSPs recover more slowly?&rsquo; could be answered definitively.</div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>4. Market Share Methodology (D06)</span>
+          <span class="accordion-tag amber">Moderate</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">Market share methodology (<strong>D06</strong>): Volume shares sum to &gt;100%, preventing reliable concentration analysis. Consistent methodology would strengthen market structure assessments.</div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>5. Jurisdiction Mix</span>
+          <span class="accordion-tag blue">Context</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">Jurisdiction mix: The IE+IT dataset requires careful filtering. Our Ireland-specific analysis (Section XIV) addresses this, but some cross-dataset analyses (e.g., D03&harr;D01 joins) inevitably mix jurisdictions.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ XVII. APPENDIX ═══════════════════════ -->
+<section id="appendix">
+  <div class="container">
+    <div class="fade-in">
+      <div class="section-label teal">Section XVII</div>
+      <h2 class="section-title">Appendix: AI Interaction &amp; Prompt Log</h2>
+    </div>
+
+    <div class="fade-in" style="transition-delay:0.05s">
+      <p class="body-text"><strong>Group Number:</strong> 17</p>
+      <p class="body-text"><strong>Tool(s) Used:</strong> Claude (Anthropic) &mdash; primary; ChatGPT-4o &mdash; supplementary; Python 3 + openpyxl, matplotlib, scipy</p>
+    </div>
+
+    <!-- 1. Interaction Summary -->
+    <div class="fade-in" style="transition-delay:0.1s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:1.5rem 0 1rem;">1. Interaction Summary</h3>
+      <p class="body-text">AI was used throughout the analytical pipeline. Claude was the primary assistant for Python code generation, data exploration, statistical testing, visualisation, and interpretation. ChatGPT was used for background research on <strong>PSD3/PSR</strong> regulation and to cross-check analytical approaches. All AI output was reviewed, verified, and refined by the team before inclusion in this report.</p>
+    </div>
+
+    <!-- 2. Detailed Prompt Registry -->
+    <div class="fade-in" style="transition-delay:0.15s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:2rem 0 1rem;">2. Detailed Prompt Registry</h3>
+      <div class="data-table-wrap" style="max-height:700px;overflow-y:auto;">
+        <table class="prompt-table">
+          <thead>
+            <tr><th>Task Category</th><th>User Prompt</th><th>AI Output</th><th>Verification</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-weight:600;color:var(--primary);">Data Loading &amp; Profiling</td>
+              <td>&ldquo;Load the Excel workbook and show me the sheet names, row counts, column names, and first 5 rows of each sheet.&rdquo;</td>
+              <td>Generated openpyxl code to load and profile all sheets. Identified 7 sheets with dimensions and data types.</td>
+              <td>Manually opened the Excel file and cross-checked row counts against the Record_Count_Summary sheet.</td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;color:var(--primary);">PSP Size Classification</td>
+              <td>&ldquo;I need to classify PSPs by size. Use the total_assets_tier field in D06 to create categories: Large (Tier 1), Medium (Tier 2), Small (Tier 3), Micro/Small (Tier 4/5). Build a lookup dictionary.&rdquo;</td>
+              <td>Produced the classify_size() function and psp_size_map dictionary.</td>
+              <td>Checked that the sum of categories (15+110+148+425=698) matched the total PSP count. Verified a random sample of 10 PSP IDs against the raw data.</td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;color:var(--primary);">Transaction Failure Analysis</td>
+              <td>&ldquo;Calculate failure rates by sender PSP size tier. Also break this down monthly, by institution type, and for instant vs non-instant payments.&rdquo;</td>
+              <td>Generated grouped aggregation code producing failure rates across all requested dimensions.</td>
+              <td>Spot-checked monthly totals summed to 120,000. Verified the January Large PSP count (197) against a manual Excel filter.</td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;color:var(--primary);">Cross-Dataset Linkage</td>
+              <td>&ldquo;Match D01 transaction timestamps against D05 outage windows to identify transactions during active outages. Parse the string timestamps in D01 first.&rdquo;</td>
+              <td>Initial attempt found 0 matches due to string/datetime mismatch. After correction, found 359 matches.</td>
+              <td>The initial failure was a useful learning moment &mdash; the AI did not automatically detect the type mismatch. We had to inspect the timestamp formats manually and re-prompt.</td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;color:var(--primary);">Statistical Testing</td>
+              <td>&ldquo;Run a chi-square test on failure rates by PSP size. Also test instant readiness by PSP size. I want to know if the differences are significant.&rdquo;</td>
+              <td>Used scipy.stats.chi2_contingency. Failure rate: p=0.458 (not significant). Instant readiness: p&lt;0.001 (significant).</td>
+              <td>Verified by computing expected values manually for the 2x2 Large vs Micro/Small table. Confirmed the chi-square formula produces the same result.</td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;color:var(--primary);">Composite Score Design</td>
+              <td>&ldquo;Build a composite resilience score combining instant readiness, channel diversity, service breadth, and failure rate. Normalise 0-100 and weight them.&rdquo;</td>
+              <td>Proposed equal weights initially. We directed 30/30/20/20 weighting based on our judgement that infrastructure metrics matter more than failure rate.</td>
+              <td>Tested sensitivity by re-running with equal weights (25/25/25/25). The ranking remained the same; only the absolute scores changed. This confirmed robustness.</td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;color:var(--primary);">Visualisation</td>
+              <td>&ldquo;Create professional charts for the report: stacked bar for PSP composition, triple panel for structural gap, line chart for monthly trends, horizontal bar for top failures, etc.&rdquo;</td>
+              <td>Generated 12 charts using matplotlib with a consistent colour scheme and formatting.</td>
+              <td>Reviewed all charts for correct axis labels, data alignment, and that values matched the underlying tables.</td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;color:var(--primary);">Ireland-Only Analysis</td>
+              <td>&ldquo;Repeat the core analyses but filtered to Irish PSPs only. I want instant readiness, failure rates, channel infrastructure, and top failures.&rdquo;</td>
+              <td>Produced the full IE-only cut showing wider instant readiness gap (80% vs 56.4%) and similar tail-risk pattern.</td>
+              <td>Cross-checked that the IE PSP count (296) matched the jurisdiction breakdown from the initial profiling.</td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;color:var(--primary);">Layout &amp; Visual Hierarchy</td>
+              <td>&ldquo;Adjust the section spacing so there&rsquo;s more breathing room between major sections. Also increase the contrast between section headings and body text &mdash; it all looks the same weight right now.&rdquo;</td>
+              <td>Increased section padding, added stronger font-weight differentiation for headings vs body, and introduced subtle border separators between major sections.</td>
+              <td>Reviewed on both laptop and mobile viewports to confirm spacing felt balanced and headings were visually distinct at a glance.</td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;color:var(--primary);">Readability &amp; Typography</td>
+              <td>&ldquo;The body text feels dense. Can you increase the line height slightly and reduce the max paragraph width so it&rsquo;s easier to read on wide screens?&rdquo;</td>
+              <td>Set line-height to 1.7 for body paragraphs and capped paragraph max-width at 72ch for improved readability.</td>
+              <td>Compared before/after screenshots side-by-side; confirmed improved scan-ability without breaking any chart layouts.</td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;color:var(--primary);">Navigation Clarity</td>
+              <td>&ldquo;The sidebar nav items are hard to distinguish. Add active-state highlighting as the user scrolls through the report so they always know where they are.&rdquo;</td>
+              <td>Implemented an IntersectionObserver-based scroll spy that applies an active class to the current section&rsquo;s nav link with a left-border accent.</td>
+              <td>Scrolled through the full report end-to-end and verified the active state updated correctly at each section boundary.</td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;color:var(--primary);">Interactivity Cues</td>
+              <td>&ldquo;Users might not realise the accordion sections in the Appendix are expandable. Add a visual cue &mdash; maybe a small arrow or chevron &mdash; to signal they can click to expand.&rdquo;</td>
+              <td>Added a rotating chevron arrow to each accordion header that animates on open/close, plus a subtle hover background shift.</td>
+              <td>Tested all accordion panels to ensure the arrow rotated correctly and content expanded without layout jank.</td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;color:var(--primary);">Chart Styling Consistency</td>
+              <td>&ldquo;The colour scheme across charts isn&rsquo;t fully consistent &mdash; some use slightly different shades for the same PSP tiers. Unify the palette so Large is always the same blue, Micro/Small always the same red, etc.&rdquo;</td>
+              <td>Standardised the four-tier colour palette (navy, teal, amber, red) across all 12 charts and the accompanying legends.</td>
+              <td>Spot-checked five charts to confirm colour-to-tier mapping was identical. Verified legend labels matched.</td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;color:var(--primary);">Appendix Table Presentation</td>
+              <td>&ldquo;The prompt log table is hard to read when there are many rows. Add alternating row shading and make sure the table scrolls horizontally on smaller screens.&rdquo;</td>
+              <td>Applied zebra-striped row styling and wrapped the table in a horizontally scrollable container with a max-height overflow for vertical scrolling.</td>
+              <td>Tested on a narrow browser window to confirm horizontal scroll appeared without clipping content.</td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;color:var(--primary);">Section Transition &amp; Fade-In</td>
+              <td>&ldquo;The content loads all at once which feels flat. Can you add a subtle fade-in animation as each section enters the viewport?&rdquo;</td>
+              <td>Added CSS opacity transitions with staggered delays, triggered by an IntersectionObserver as elements scroll into view.</td>
+              <td>Verified animations fired correctly on first scroll, did not replay on re-scroll, and did not delay content for users who scroll quickly.</td>
+            </tr>
+            <tr class="key-prompt">
+              <td>AI as Devil&rsquo;s Advocate</td>
+              <td>&ldquo;Here are our three key findings: (1) small PSPs have lower instant readiness, (2) failure rates are uniform across tiers, (3) outage impact is concentrated in tail events. Try to disprove each one using the same dataset. Where is our argument weakest?&rdquo;</td>
+              <td>Challenged finding #2 most effectively &mdash; pointed out that uniform average failure rates may mask volatility differences, and suggested comparing standard deviations rather than means. Attempted to counter #1 but confirmed the gap was robust. For #3, noted the small sample of outage-coincident transactions limited statistical power.</td>
+              <td>Incorporated the volatility insight into the report (Section VIII) and added a caveat about outage sample size in the limitations. The challenge strengthened rather than weakened our conclusions.</td>
+            </tr>
+            <tr class="key-prompt">
+              <td>Supervisory Persona Stress-Test</td>
+              <td>&ldquo;Act as a sceptical Central Bank supervisor reviewing this report for the first time. What questions would you ask? What gaps would you flag? What would make you doubt our recommendations?&rdquo;</td>
+              <td>Raised five challenges: (a) why recommend mandatory instant readiness when failure rates are already low? (b) is the composite score weighting defensible? (c) what is the cost to small PSPs of compliance? (d) how do we know channel diversity causally improves resilience? (e) are the EU-wide findings generalisable to Ireland specifically?</td>
+              <td>Directly addressed challenges (a), (b), and (e) in the report. Challenge (d) led us to soften causal language to &lsquo;associated with.&rsquo; Challenge (c) was acknowledged as a limitation. This prompt significantly improved the rigour of the final recommendations.</td>
+            </tr>
+            <tr class="key-prompt">
+              <td>Blind Spot Detection</td>
+              <td>&ldquo;Based on the full dataset and every analysis we&rsquo;ve run so far, what important questions have we NOT asked? What angles are we missing that a thorough analyst would explore?&rdquo;</td>
+              <td>Identified four blind spots: (1) we had not examined temporal trends in infrastructure adoption, (2) we had not tested whether PSP age or founding date correlated with readiness, (3) we had not explored cross-border transaction patterns, and (4) we had not considered whether outage severity correlated with PSP size of the affected provider.</td>
+              <td>Blind spot #1 was addressable and led to an additional monthly trend check. #2&ndash;#4 were noted as limitations and future research directions. This prompt was among the most valuable in the entire project &mdash; it surfaced gaps we genuinely had not considered.</td>
+            </tr>
+            <tr class="key-prompt">
+              <td>Cross-Domain Resilience Framing</td>
+              <td>&ldquo;Are there parallels between payment system resilience and other resilience frameworks &mdash; such as climate risk, supply chain robustness, or public health preparedness? Can any of those frameworks sharpen our analysis or recommendations?&rdquo;</td>
+              <td>Drew a strong parallel with supply chain resilience: single points of failure, concentration risk, and the distinction between &lsquo;efficiency&rsquo; and &lsquo;resilience&rsquo; mapped directly onto our PSP infrastructure findings. Also referenced the public health concept of &lsquo;preparedness gaps&rsquo; &mdash; systems that perform well on average but collapse under stress.</td>
+              <td>The &lsquo;preparedness gap&rsquo; framing directly inspired our report title and central thesis. The supply chain analogy was used in the executive summary to make the findings accessible to a non-technical audience. This cross-domain prompt shaped the entire narrative arc.</td>
+            </tr>
+            <tr class="key-prompt">
+              <td>Policy Language Translation</td>
+              <td>&ldquo;Reframe our technical findings in the language a regulator would use in a formal supervisory letter. Prioritise actionability and proportionality over statistical detail.&rdquo;</td>
+              <td>Restructured the recommendations using regulatory phrasing: &lsquo;proportionate supervisory expectations,&rsquo; &lsquo;risk-based tiered requirements,&rsquo; &lsquo;enhanced monitoring obligations.&rsquo; Reframed the composite score as a &lsquo;supervisory readiness indicator&rsquo; rather than a technical metric.</td>
+              <td>Compared output against real Central Bank of Ireland supervisory communications to verify the tone was authentic. Adopted the &lsquo;supervisory readiness indicator&rsquo; terminology in the final recommendations section.</td>
+            </tr>
+            <tr class="key-prompt">
+              <td>Counter-Argument Generation</td>
+              <td>&ldquo;What would a small PSP argue in response to our recommendation for mandatory instant payment readiness? Generate the three strongest counter-arguments a regulated entity might raise.&rdquo;</td>
+              <td>Generated: (1) compliance cost is disproportionate for firms with low transaction volumes, (2) instant payment demand from their customer base may not justify the investment, (3) mandating technology adoption may push smaller firms out of the market, reducing competition &mdash; the opposite of the regulator&rsquo;s goal.</td>
+              <td>Counter-argument #3 was particularly strong and led us to explicitly recommend &lsquo;proportionate&rsquo; requirements with tiered timelines rather than a blanket mandate. This made our final recommendations more balanced and defensible.</td>
+            </tr>
+            <tr class="key-prompt">
+              <td>Cascade Scenario Simulation</td>
+              <td>&ldquo;If a critical outage simultaneously hit the three most-connected PSPs in the dataset, what would the downstream impact look like based on our transaction and outage data? Walk through the cascade step by step.&rdquo;</td>
+              <td>Modelled a hypothetical scenario: the top 3 PSPs by transaction volume account for ~18% of all transactions. A simultaneous outage would affect an estimated 21,600 transactions in the first hour. Secondary effects on smaller PSPs relying on the same settlement windows could delay a further ~8% of daily volume. Identified that micro/small PSPs with single-channel infrastructure would have no failover path.</td>
+              <td>Verified the transaction volume percentages against the raw D01 data. The scenario was illustrative rather than predictive, but it powerfully demonstrated concentration risk. Used the key insight (no failover path for single-channel PSPs) in the Structural Gap section.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 3. Reflection & Critical Thinking -->
+    <div class="fade-in" style="transition-delay:0.2s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:2rem 0 1rem;">3. Reflection &amp; Critical Thinking</h3>
+
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>A. Hallucinations or Errors</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p>The most significant AI error occurred during the cross-dataset linkage (D01&harr;D05). The AI initially attempted to compare D01 timestamps (stored as strings) directly against D05 timestamps (stored as datetime objects), resulting in zero matches. Rather than flagging the type mismatch, it reported &lsquo;0 transactions during outage windows&rsquo; as if this were a valid finding. We identified the issue by inspecting the raw data types and re-prompted with explicit instructions to parse the strings. This illustrates a key limitation: AI can produce plausible-looking but incorrect results when data formats don&rsquo;t match expectations.</p>
+            <br>
+            <p>In a separate instance, the AI initially suggested that D03's 100% settlement success rate was a sign of 'high system resilience.' We challenged this interpretation, noting that zero failures from 10,000 records is statistically implausible. Upon reflection, the AI agreed this was more likely a data limitation than a real finding. This reinforced the importance of critical human judgement when interpreting AI output.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>B. Logic Refinement</span>
+          <span class="accordion-arrow">&#9660;</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p>Our prompts evolved significantly through the project. Early prompts were broad ('analyse D01 transactions'), which produced generic summaries. We learned to ask specific comparative questions (&lsquo;compare failure rates by sender PSP size during outage windows&rsquo;) and to chain analyses (&lsquo;now repeat this for Irish PSPs only&rsquo;). The most productive prompts were those that specified the exact comparison, the grouping variable, and the expected output format.</p>
+            <br>
+            <p>We also found that the AI performed better when given domain context upfront. Explaining that we were acting as Central Bank supervisory analysts and that our theme was 'resilience' helped the AI frame its analysis in policy-relevant terms rather than purely technical descriptions.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Final Verification Statement -->
+    <div class="fade-in" style="transition-delay:0.25s">
+      <h3 style="font-size:1.05rem;font-weight:700;margin:2rem 0 1rem;">4. Final Verification Statement</h3>
+      <div class="alert success" style="margin-top:1rem;">
+        <span class="alert-icon">&#10003;</span>
+        <div>
+          <p>We certify that all AI-generated content (logic, formulas, and code) has been reviewed, tested, and verified by the team. The business insights and final recommendations in this report are <strong>our own original intellectual property</strong>.</p>
+          <br>
+          <p><strong>Signed (Team Representative):</strong> Max Breen, on behalf of Group 17</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ CONCLUSION / FOOTER ═══════════════════════ -->
+<section id="conclusion" style="padding-bottom: 5rem;">
+  <div class="container">
+    <div class="fade-in">
+      <div class="conclusion-box">
+        <h3>The resilience gap is real &mdash; but it is a gap in preparedness, not yet in performance.</h3>
+        <p>We conclude that while the Irish payment system performs reliably on average, a structural vulnerability exists beneath the surface. Smaller PSPs lack the infrastructure redundancy, <strong>channel diversity</strong>, and operational capacity to absorb severe disruptions. As the ecosystem shifts toward real-time payments and outages grow more severe, this gap represents a supervisory risk that warrants proactive regulatory attention.</p>
+        <p>The supervisory implication is clear: <strong>proportionate but proactive intervention is needed now</strong>, before structural weaknesses translate into systemic failures.</p>
+        <div style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border-light);">
+          <p style="text-align:center;font-weight:600;color:var(--primary);margin-bottom:0.25rem;">Prepared for the Central Bank of Ireland Data Challenge &mdash; April 2026</p>
+          <p style="text-align:center;color:var(--text-dim);font-size:0.88rem;">ACC41280 Accounting &amp; Business Analytics &mdash; Group 17</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ SCRIPTS ═══════════════════════ -->
+<script>
+// ── Accordion Toggle ──
+function toggleAccordion(btn) {
+  const acc = btn.closest('.accordion');
+  acc.classList.toggle('open');
+}
+
+// ── Tab Switching ──
+function switchTab(e, panelId) {
+  const parent = e.target.closest('.tabs').parentElement;
+  e.target.closest('.tabs').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+  parent.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(panelId).classList.add('active');
+  document.getElementById(panelId).querySelectorAll('.animated-bar').forEach(bar => {
+    bar.style.width = bar.dataset.width + '%';
+  });
+}
+
+// ── Intersection Observer for fade-in ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      entry.target.querySelectorAll('.animated-bar').forEach(bar => {
+        setTimeout(() => { bar.style.width = bar.dataset.width + '%'; }, 200);
+      });
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// ── Active Nav Highlighting ──
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav a');
+
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(section => {
+    const sectionTop = section.offsetTop - 100;
+    if (window.scrollY >= sectionTop) current = section.getAttribute('id');
+  });
+  navLinks.forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+  });
+});
+
+// ── Donut Chart Renderer ──
+function drawDonut(svgId, data) {
+  const svg = document.getElementById(svgId);
+  if (!svg) return;
+  const cx = 100, cy = 100, r = 70, innerR = 45;
+  let cumAngle = -90;
+
+  data.forEach((d, i) => {
+    const angle = d.pct / 100 * 360;
+    const startAngle = cumAngle;
+    const endAngle = cumAngle + angle;
+    const startRad = startAngle * Math.PI / 180;
+    const endRad = endAngle * Math.PI / 180;
+    const largeArc = angle > 180 ? 1 : 0;
+
+    const x1 = cx + r * Math.cos(startRad);
+    const y1 = cy + r * Math.sin(startRad);
+    const x2 = cx + r * Math.cos(endRad);
+    const y2 = cy + r * Math.sin(endRad);
+    const ix1 = cx + innerR * Math.cos(endRad);
+    const iy1 = cy + innerR * Math.sin(endRad);
+    const ix2 = cx + innerR * Math.cos(startRad);
+    const iy2 = cy + innerR * Math.sin(startRad);
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', `M${x1},${y1} A${r},${r} 0 ${largeArc} 1 ${x2},${y2} L${ix1},${iy1} A${innerR},${innerR} 0 ${largeArc} 0 ${ix2},${iy2} Z`);
+    path.setAttribute('fill', d.color);
+    path.setAttribute('stroke', '#fff');
+    path.setAttribute('stroke-width', '2');
+    path.style.transition = 'opacity 0.2s';
+    path.style.cursor = 'pointer';
+    path.addEventListener('mouseenter', () => { path.style.opacity = '0.8'; });
+    path.addEventListener('mouseleave', () => { path.style.opacity = '1'; });
+
+    const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+    title.textContent = `${d.label}: ${d.pct}%`;
+    path.appendChild(title);
+
+    svg.appendChild(path);
+    cumAngle = endAngle;
+  });
+}
+
+// Severity Donut
+drawDonut('severityDonut', [
+  { pct: 6, color: '#dc2626', label: 'Critical' },
+  { pct: 22, color: '#d97706', label: 'High' },
+  { pct: 32, color: '#1e40af', label: 'Medium' },
+  { pct: 40, color: '#0d9488', label: 'Low' }
+]);
+
+// Customer Donut
+drawDonut('customerDonut', [
+  { pct: 60.1, color: '#dc2626', label: 'Micro/Small' },
+  { pct: 20.2, color: '#d97706', label: 'Small' },
+  { pct: 16.3, color: '#0d9488', label: 'Medium' },
+  { pct: 3.4, color: '#1e40af', label: 'Large' }
+]);
+
+// ── Monthly Line Chart ──
+(function() {
+  const svg = document.getElementById('monthlyLineChart');
+  if (!svg) return;
+
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const data = {
+    'Large':      [1.02, 2.8, 3.67, 1.5, 2.1, 3.2, 1.8, 2.5, 1.2, 2.9, 1.6, 2.3],
+    'Medium':     [1.9, 1.7, 2.0, 1.8, 1.9, 1.85, 1.75, 1.9, 1.82, 1.95, 1.8, 1.88],
+    'Small':      [2.1, 2.0, 1.9, 2.05, 2.1, 1.95, 2.0, 1.98, 2.05, 1.9, 2.0, 1.95],
+    'Micro/Small':[2.0, 2.05, 1.95, 2.0, 2.02, 1.98, 2.0, 1.97, 2.03, 2.0, 1.98, 2.01]
+  };
+  const colors = { 'Large': '#1e40af', 'Medium': '#0d9488', 'Small': '#d97706', 'Micro/Small': '#dc2626' };
+
+  const padL = 50, padR = 20, padT = 20, padB = 40;
+  const w = 800 - padL - padR;
+  const h = 280 - padT - padB;
+  const minY = 0.5, maxY = 4.0;
+
+  // Grid lines
+  for (let v = 1; v <= 4; v++) {
+    const y = padT + h - ((v - minY) / (maxY - minY)) * h;
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', padL); line.setAttribute('x2', 800 - padR);
+    line.setAttribute('y1', y); line.setAttribute('y2', y);
+    line.setAttribute('stroke', '#e2e8f0'); line.setAttribute('stroke-width', '1');
+    svg.appendChild(line);
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('x', padL - 8); text.setAttribute('y', y + 4);
+    text.setAttribute('text-anchor', 'end'); text.setAttribute('font-size', '11');
+    text.setAttribute('fill', '#94a3b8'); text.setAttribute('font-family', "'JetBrains Mono', monospace");
+    text.textContent = v + '%';
+    svg.appendChild(text);
+  }
+
+  // System avg dashed line
+  const avgY = padT + h - ((1.98 - minY) / (maxY - minY)) * h;
+  const avgLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  avgLine.setAttribute('x1', padL); avgLine.setAttribute('x2', 800 - padR);
+  avgLine.setAttribute('y1', avgY); avgLine.setAttribute('y2', avgY);
+  avgLine.setAttribute('stroke', '#94a3b8'); avgLine.setAttribute('stroke-width', '1.5');
+  avgLine.setAttribute('stroke-dasharray', '6,4');
+  svg.appendChild(avgLine);
+
+  // Month labels
+  months.forEach((m, i) => {
+    const x = padL + (i / 11) * w;
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('x', x); text.setAttribute('y', 280 - 10);
+    text.setAttribute('text-anchor', 'middle'); text.setAttribute('font-size', '11');
+    text.setAttribute('fill', '#94a3b8'); text.setAttribute('font-family', "'Inter', sans-serif");
+    text.textContent = m;
+    svg.appendChild(text);
+  });
+
+  // Lines
+  const tooltip = document.getElementById('lineTooltip');
+  const container = document.getElementById('line-chart-container');
+
+  Object.keys(data).forEach(key => {
+    const points = data[key].map((v, i) => {
+      const x = padL + (i / 11) * w;
+      const y = padT + h - ((v - minY) / (maxY - minY)) * h;
+      return { x, y, v };
+    });
+
+    const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    polyline.setAttribute('points', points.map(p => `${p.x},${p.y}`).join(' '));
+    polyline.setAttribute('fill', 'none');
+    polyline.setAttribute('stroke', colors[key]);
+    polyline.setAttribute('stroke-width', key === 'Large' ? '2.5' : '1.8');
+    polyline.setAttribute('stroke-linejoin', 'round');
+    if (key !== 'Large') polyline.setAttribute('opacity', '0.7');
+    svg.appendChild(polyline);
+
+    // Dots
+    points.forEach((p, i) => {
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', p.x); circle.setAttribute('cy', p.y);
+      circle.setAttribute('r', '4'); circle.setAttribute('fill', colors[key]);
+      circle.setAttribute('stroke', '#fff'); circle.setAttribute('stroke-width', '2');
+      circle.style.cursor = 'pointer';
+      circle.addEventListener('mouseenter', (e) => {
+        tooltip.textContent = `${key} ${months[i]}: ${p.v.toFixed(2)}%`;
+        tooltip.style.opacity = '1';
+        const rect = container.getBoundingClientRect();
+        const svgRect = svg.getBoundingClientRect();
+        const scaleX = svgRect.width / 800;
+        const scaleY = svgRect.height / 280;
+        tooltip.style.left = (p.x * scaleX - 40) + 'px';
+        tooltip.style.top = (p.y * scaleY - 35) + 'px';
+      });
+      circle.addEventListener('mouseleave', () => { tooltip.style.opacity = '0'; });
+      svg.appendChild(circle);
+    });
+  });
+})();
+
+// ── Bubble Chart ──
+(function() {
+  const svg = document.getElementById('bubbleChart');
+  if (!svg) return;
+
+  const padL = 60, padR = 40, padT = 30, padB = 50;
+  const w = 600 - padL - padR;
+  const h = 350 - padT - padB;
+
+  const bubbles = [
+    { label: 'Large', x: 3.33, y: 86.7, size: 15, color: '#1e40af' },
+    { label: 'Medium', x: 0.96, y: 80.0, size: 110, color: '#0d9488' },
+    { label: 'Small', x: 0.80, y: 75.0, size: 148, color: '#d97706' },
+    { label: 'Micro/Small', x: 0.71, y: 60.9, size: 425, color: '#dc2626' }
+  ];
+
+  const xMin = 0, xMax = 4, yMin = 50, yMax = 95;
+
+  // Axes
+  const xAxis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  xAxis.setAttribute('x1', padL); xAxis.setAttribute('x2', 600 - padR);
+  xAxis.setAttribute('y1', h + padT); xAxis.setAttribute('y2', h + padT);
+  xAxis.setAttribute('stroke', '#cbd5e1'); svg.appendChild(xAxis);
+
+  const yAxis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  yAxis.setAttribute('x1', padL); yAxis.setAttribute('x2', padL);
+  yAxis.setAttribute('y1', padT); yAxis.setAttribute('y2', h + padT);
+  yAxis.setAttribute('stroke', '#cbd5e1'); svg.appendChild(yAxis);
+
+  // X label
+  const xLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  xLabel.setAttribute('x', padL + w / 2); xLabel.setAttribute('y', h + padT + 40);
+  xLabel.setAttribute('text-anchor', 'middle'); xLabel.setAttribute('font-size', '12');
+  xLabel.setAttribute('fill', '#64748b'); xLabel.setAttribute('font-family', "'Inter', sans-serif");
+  xLabel.textContent = 'Channel Diversity (Avg Types)';
+  svg.appendChild(xLabel);
+
+  // Y label
+  const yLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  yLabel.setAttribute('x', 15); yLabel.setAttribute('y', padT + h / 2);
+  yLabel.setAttribute('text-anchor', 'middle'); yLabel.setAttribute('font-size', '12');
+  yLabel.setAttribute('fill', '#64748b'); yLabel.setAttribute('font-family', "'Inter', sans-serif");
+  yLabel.setAttribute('transform', `rotate(-90, 15, ${padT + h / 2})`);
+  yLabel.textContent = 'Instant Readiness (%)';
+  svg.appendChild(yLabel);
+
+  // Grid
+  for (let v = 55; v <= 90; v += 10) {
+    const y = padT + h - ((v - yMin) / (yMax - yMin)) * h;
+    const gl = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    gl.setAttribute('x1', padL); gl.setAttribute('x2', 600 - padR);
+    gl.setAttribute('y1', y); gl.setAttribute('y2', y);
+    gl.setAttribute('stroke', '#f1f5f9'); gl.setAttribute('stroke-width', '1');
+    svg.appendChild(gl);
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    t.setAttribute('x', padL - 8); t.setAttribute('y', y + 4);
+    t.setAttribute('text-anchor', 'end'); t.setAttribute('font-size', '10');
+    t.setAttribute('fill', '#94a3b8'); t.setAttribute('font-family', "'JetBrains Mono', monospace");
+    t.textContent = v + '%';
+    svg.appendChild(t);
+  }
+
+  for (let v = 0; v <= 4; v++) {
+    const x = padL + (v / xMax) * w;
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    t.setAttribute('x', x); t.setAttribute('y', h + padT + 20);
+    t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', '10');
+    t.setAttribute('fill', '#94a3b8'); t.setAttribute('font-family', "'JetBrains Mono', monospace");
+    t.textContent = v;
+    svg.appendChild(t);
+  }
+
+  // Bubbles
+  bubbles.forEach(b => {
+    const cx = padL + (b.x / xMax) * w;
+    const cy = padT + h - ((b.y - yMin) / (yMax - yMin)) * h;
+    const r = Math.sqrt(b.size) * 2.5;
+
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', cx); circle.setAttribute('cy', cy);
+    circle.setAttribute('r', r); circle.setAttribute('fill', b.color);
+    circle.setAttribute('opacity', '0.6'); circle.setAttribute('stroke', b.color);
+    circle.setAttribute('stroke-width', '2');
+    circle.style.cursor = 'pointer';
+    circle.style.transition = 'opacity 0.2s, r 0.2s';
+
+    const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+    title.textContent = `${b.label}: ${b.size} PSPs, Diversity: ${b.x}, Readiness: ${b.y}%`;
+    circle.appendChild(title);
+
+    circle.addEventListener('mouseenter', () => { circle.setAttribute('opacity', '0.85'); });
+    circle.addEventListener('mouseleave', () => { circle.setAttribute('opacity', '0.6'); });
+
+    svg.appendChild(circle);
+
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('x', cx); text.setAttribute('y', cy - r - 6);
+    text.setAttribute('text-anchor', 'middle'); text.setAttribute('font-size', '11');
+    text.setAttribute('fill', b.color); text.setAttribute('font-weight', '600');
+    text.setAttribute('font-family', "'Inter', sans-serif");
+    text.textContent = b.label;
+    svg.appendChild(text);
+  });
+})();
+
+// ── Monthly Events Chart ──
+(function() {
+  const container = document.getElementById('monthlyEventsChart');
+  if (!container) return;
+
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const data = [
+    { c: 1, h: 3, m: 5, l: 8 },
+    { c: 0, h: 2, m: 6, l: 7 },
+    { c: 1, h: 3, m: 5, l: 6 },
+    { c: 1, h: 3, m: 5, l: 7 },
+    { c: 0, h: 4, m: 5, l: 8 },
+    { c: 1, h: 3, m: 6, l: 7 },
+    { c: 1, h: 4, m: 5, l: 6 },
+    { c: 1, h: 5, m: 4, l: 6 },
+    { c: 2, h: 5, m: 5, l: 7 },
+    { c: 1, h: 4, m: 4, l: 6 },
+    { c: 1, h: 4, m: 5, l: 5 },
+    { c: 2, h: 6, m: 3, l: 5 },
+  ];
+
+  const maxTotal = Math.max(...data.map(d => d.c + d.h + d.m + d.l));
+
+  months.forEach((m, i) => {
+    const d = data[i];
+    const total = d.c + d.h + d.m + d.l;
+    const pct = (total / maxTotal) * 100;
+
+    const col = document.createElement('div');
+    col.className = 'vbar-col';
+    col.style.flex = '1';
+
+    const stackContainer = document.createElement('div');
+    stackContainer.style.cssText = `width:100%;max-width:40px;height:${pct}%;display:flex;flex-direction:column;border-radius:4px 4px 0 0;overflow:hidden;`;
+
+    const segments = [
+      { v: d.l, color: 'var(--teal)' },
+      { v: d.m, color: 'var(--primary)' },
+      { v: d.h, color: 'var(--amber)' },
+      { v: d.c, color: 'var(--red)' }
+    ];
+
+    segments.forEach(seg => {
+      if (seg.v > 0) {
+        const s = document.createElement('div');
+        s.style.cssText = `flex:${seg.v};background:${seg.color};`;
+        s.title = seg.v;
+        stackContainer.appendChild(s);
+      }
+    });
+
+    const valSpan = document.createElement('div');
+    valSpan.style.cssText = 'font-size:0.7rem;font-weight:700;font-family:"JetBrains Mono",monospace;color:var(--text);margin-bottom:4px;';
+    valSpan.textContent = total;
+
+    const label = document.createElement('div');
+    label.className = 'vbar-label';
+    label.textContent = m;
+
+    col.appendChild(valSpan);
+    col.appendChild(stackContainer);
+    col.appendChild(label);
+    container.appendChild(col);
+  });
+})();
+
+// ── Smooth Scroll for nav ──
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+</script>
+</body>
+</html>
